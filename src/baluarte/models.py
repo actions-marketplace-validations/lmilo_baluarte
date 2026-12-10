@@ -54,8 +54,9 @@ class Reproduccion(BaseModel):
 
 class Cvss(BaseModel):
     vector: str
-    puntaje: float
-    severidad: Severidad
+    # Los agentes solo dan vector y justificación; la CLI calcula puntaje y severidad al importar.
+    puntaje: float | None = None
+    severidad: Severidad | None = None
     justificacion: dict[str, str] = Field(default_factory=dict)
 
 

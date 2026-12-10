@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: zizmor --offline --min-severity medium .github/
-      - run: betterleaks git . --redact --no-banner -f json -r /dev/null
+      - run: betterleaks git . --redact --no-banner -c .betterleaks.toml -f json -r /dev/null
       - name: Ningún resultado de auditoría real en el repo
         run: |
           if git ls-files | grep -E '(^|/)\.baluarte/|(^|/)auditorias/|clave-privada|(^|/)alcance\.yml$' ; then

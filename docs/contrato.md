@@ -57,7 +57,6 @@ Fuente única para quien escribe skills, agentes, reglas o controles. Si algo aq
   "estado": "sospecha",
   "severidad": "alta",
   "cvss": {"vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
-           "puntaje": 7.1, "severidad": "alta",
            "justificacion": {"PR": "requiere cualquier sesión válida", "VC": "datos de facturación de otros clientes"}},
   "dano": "Cualquier usuario autenticado lee las facturas de todos los clientes cambiando el id.",
   "evidencia": "Usuario QA-A (tenant 1) obtiene 200 y la factura 7 del tenant 2",
@@ -69,6 +68,8 @@ Fuente única para quien escribe skills, agentes, reglas o controles. Si algo aq
 ```
 - `estado` lo propone el agente como `sospecha`; solo el verificador lo sube a `confirmado`.
 - Un hallazgo importado con `origen: verificador...` y el mismo id sobrescribe CVSS, arreglo, reproducción, daño, mejora y estado del original (el verificador tiene la última palabra).
+- `cvss` lleva solo `vector` y `justificacion`; `puntaje` y `severidad` los calcula `hallazgo importar` (si el vector es inválido, se quita el CVSS con un aviso).
+- **Triar un resultado de escáner:** escribe tu hallazgo con la misma `ubicacion` (archivo y línea, `endpoint`, o `recurso` si no hay archivo). Al importar, absorbe los resultados `sin_triage` del mismo lugar (misma línea, o ±3 si comparten CWE; mismo endpoint; recurso igual o que lo nombre, p. ej. `npm:tar y npm:minimatch`) y su origen pasa a `duplicados`. Para descartarlo, el mismo hallazgo con `estado: descartado` y `motivo_estado`.
 - Ningún valor secreto en ningún campo: cookies y tokens van como `$VARIABLE`.
 - `reproduccion.tipo`: `comando` (shell, sin red o solo hacia objetivos autorizados), `request` (curl), `test` (comando de test del proyecto), `sql` (consulta de solo lectura).
 

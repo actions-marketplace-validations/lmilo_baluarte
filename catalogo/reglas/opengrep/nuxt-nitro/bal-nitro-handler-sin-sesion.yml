@@ -41,8 +41,12 @@ rules:
           - pattern: defineEventHandler($H)
           - pattern: eventHandler($H)
           - pattern: defineCachedEventHandler($H, ...)
+      # Guardias con verbo imperativo y cualquier sustantivo (exigirSesion, requireActor,
+      # requireGestora, exigirAccesoAFinca): el verbo ya dice que corta la petición.
       - pattern-not-regex: >-
-          (?i)\b(require|ensure|assert|check|verify|validate|get|use|fetch|load)_?(current)?_?(user|auth|session|sesion|usuario|admin|role|rol|permission|permiso|tenant|member|miembro)\w*\s*(<[^>]*>)?\s*\(
+          \b(require|requerir|requiere|exigir|exige|ensure|asegurar|assert|guard|proteger)[A-Z_]\w*\s*(<[^>]*>)?\s*\(
+      - pattern-not-regex: >-
+          (?i)\b(require|ensure|assert|check|verify|validate|get|use|fetch|load|obtener|verificar|validar|comprobar|cargar|leer)_?(current|actual)?_?(user|auth|session|sesion|usuario|admin|role|rol|permission|permiso|tenant|member|miembro|actor)\w*\s*(<[^>]*>)?\s*\(
       - pattern-not-regex: (?i)\bcontext\.(user|auth|session|sesion|usuario|tenant|principal)\b
       - pattern-not-regex: (?i)\b(getServerSession|getToken|serverSupabaseUser|serverSupabaseClient|clerkClient|auth\.api\.getSession)\b
     metadata:

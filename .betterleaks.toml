@@ -1,0 +1,13 @@
+# Valores ficticios a propósito: la app sembrada del benchmark, los tests del enmascarador y los
+# fixtures de las reglas opengrep. Todo lo demás se escanea con la configuración por defecto.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "fixtures y fallas sembradas (ficticias)"
+paths = [
+  '''^bench/nuxt-sembrada/(\.env\.example|preparar\.sh|nuxt\.config\.ts)$''',
+  '''^tests/test_nucleo\.py$''',
+  '''^catalogo/reglas/opengrep/.+\.(ts|js|py|vue)$''',
+  '''^src/baluarte/redact\.py$''',
+]

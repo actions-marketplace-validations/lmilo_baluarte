@@ -34,3 +34,21 @@ export default defineEventHandler(async (event) => {
   await requireAdmin(event)
   return db.select().from(usuarios)
 })
+
+// ok: bal-nitro-handler-sin-sesion
+export default defineEventHandler(async (event) => {
+  const actor = await exigirSesion(event)
+  return listarPaseos(actor.tenantId)
+})
+
+// ok: bal-nitro-handler-sin-sesion
+export default defineEventHandler(async (event) => {
+  const gestora = await requireGestora(event)
+  return fincasDe(gestora.id)
+})
+
+// ruleid: bal-nitro-handler-sin-sesion
+export default defineEventHandler(async (event) => {
+  const cuerpo = await readValidatedBody(event, esquema.parse)
+  return db.insert(fincas).values(cuerpo)
+})

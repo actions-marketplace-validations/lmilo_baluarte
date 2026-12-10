@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -117,6 +118,20 @@ class Opengrep(Herramienta):
         return out
 
 
+# Las reglas genéricas (palabra «password» cerca de un valor) en tests, traducciones y fixtures son
+# casi siempre la etiqueta «Contraseña» o un usuario de prueba: en el dogfooding fueron ~70 % del
+# ruido. Las reglas con formato propio (AWS, GitHub, JWT, llaves privadas) siguen aplicando ahí.
+_GENERICAS = ('generic-password', 'generic-credential-uri', 'generic-api-key')
+_RUTA_RUIDO = re.compile(
+    r'(^|/)(tests?|__tests__|spec|fixtures?|i18n|locales?|lang)(/|$)'
+    r'|(^|/)(tests?\.py|test_[^/]*\.py|[^/]*\.(spec|test)\.[jt]sx?|[^/]*(i18n|locale)[^/]*\.[jt]s)$'
+)
+
+
+def _ruido_generico(regla: str, archivo: str) -> bool:
+    return regla in _GENERICAS and bool(_RUTA_RUIDO.search(archivo))
+
+
 class Betterleaks(Herramienta):
     nombre = 'betterleaks'
     binario = 'betterleaks'
@@ -203,6 +218,8 @@ class Betterleaks(Herramienta):
             return []
         out = []
         for r in json.loads(salida.read_text(encoding='utf-8') or '[]'):
+            if _ruido_generico(r.get('RuleID') or '', r.get('File') or ''):
+                continue
             commit = (r.get('Commit') or '')[:10]
             h = Hallazgo(
                 titulo=f'Secreto ({r.get("RuleID")}) en '
@@ -469,8 +486,25 @@ class Bandit(Herramienta):
             '-o',
             str(self.archivo_salida(ctx)),
             '-q',
+            # Patrones a cualquier profundidad: los .venv anidados (backend/.venv) eran el 90 % del ruido.
             '-x',
-            ','.join(str(ctx.raiz / e) for e in ('.venv', 'node_modules', 'tests', 'migrations')),
+            ','.join(
+                f'*/{e}/*'
+                for e in (
+                    '.venv',
+                    'venv',
+                    'env',
+                    'node_modules',
+                    'site-packages',
+                    'tests',
+                    'migrations',
+                    '.baluarte',
+                )
+            )
+            + ',*/tests.py,*/test_*.py,*/conftest.py',
+            # B101 (assert) no es un riesgo de seguridad en código de aplicación web.
+            '-s',
+            'B101',
         ]
 
     def parsear(self, ctx: Contexto, salida: Path) -> list[Hallazgo]:

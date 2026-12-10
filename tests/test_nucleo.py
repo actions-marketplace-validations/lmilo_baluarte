@@ -224,3 +224,36 @@ def test_cvss_recalcula_puntaje_del_agente():
 def test_cvss_vector_invalido():
     with pytest.raises(ValueError):
         puntaje.calcular('CVSS:4.0/AV:X')
+
+
+def test_agente_absorbe_escaner_mismo_lugar(tmp_path):
+    from baluarte.corrida import absorber, fusionar
+
+    esc = Hallazgo(
+        titulo='dangerous-triggers',
+        origen='zizmor:dangerous-triggers',
+        frente='ci',
+        severidad=Severidad.alta,
+        ubicacion=Ubicacion(archivo='.github/workflows/ci.yml', linea=3),
+    ).con_id()
+    ag = Hallazgo(
+        titulo='pull_request_target con checkout del head',
+        origen='agente:cadena',
+        frente='ci',
+        severidad=Severidad.critica,
+        estado=Estado.sospecha,
+        cwe=['CWE-1395'],
+        ubicacion=Ubicacion(archivo='.github/workflows/ci.yml', linea=3, recurso='workflow'),
+    )
+    otro = Hallazgo(
+        titulo='unpinned',
+        origen='zizmor:unpinned-uses',
+        frente='ci',
+        severidad=Severidad.media,
+        ubicacion=Ubicacion(archivo='.github/workflows/ci.yml', linea=9),
+    ).con_id()
+    hs = absorber(fusionar([esc, otro], [ag]), [ag])
+    assert {h.origen for h in hs} == {'agente:cadena', 'zizmor:unpinned-uses'}
+    assert (
+        'zizmor:dangerous-triggers' in next(h for h in hs if h.origen == 'agente:cadena').duplicados
+    )

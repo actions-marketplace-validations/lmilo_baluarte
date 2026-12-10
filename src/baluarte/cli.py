@@ -300,6 +300,7 @@ def escanear(
     ]
     hs = corrida.fusionar(previos, nuevos)
     corrida.guardar_hallazgos(d, hs)
+    corrida.instantanea_escaneres(d, nuevos, corridas_ok)
     typer.echo(
         f'{len(nuevos)} resultados crudos → {len(hs)} hallazgos únicos en {d / "hallazgos.json"}'
     )
@@ -330,7 +331,7 @@ def db_catalogo(url_env: Annotated[str, typer.Option('--url-env')], ruta: Ruta =
         '; '.join(errores),
         len(hs),
     )
-    corrida.guardar_hallazgos(d, corrida.fusionar(corrida.cargar_hallazgos(d), hs))
+    _reemplazar_sin_triage(d, hs, 'pg-catalogo')
     typer.echo(f'{len(hs)} hallazgos de base de datos')
 
 
@@ -352,7 +353,7 @@ def app_pasivo(
     rutas = [r for r in rutas_api.split(',') if r] or None
     hs = ap.correr(url, dec, d, rutas)
     _registrar_ejecucion(d, 'app-pasivo', 'ok', '', len(hs))
-    corrida.guardar_hallazgos(d, corrida.fusionar(corrida.cargar_hallazgos(d), hs))
+    _reemplazar_sin_triage(d, hs, 'app-pasivo')
     typer.echo(f'{len(hs)} hallazgos de la app ({url})')
 
 
@@ -388,6 +389,18 @@ def _chequeo_inventario(inv: Inventario, ejec: list[dict]) -> list[Hallazgo]:
     ]
 
 
+def _reemplazar_sin_triage(d: Path, nuevos: list[Hallazgo], herramienta: str) -> None:
+    """Repetir un chequeo reemplaza sus resultados sin triage; lo ya triado se conserva."""
+    herramientas = {herramienta}
+    previos = [
+        h
+        for h in corrida.cargar_hallazgos(d)
+        if not (h.estado == Estado.sin_triage and h.origen.split(':')[0] in herramientas)
+    ]
+    corrida.guardar_hallazgos(d, corrida.fusionar(previos, nuevos))
+    corrida.instantanea_escaneres(d, nuevos, herramientas)
+
+
 def _registrar_ejecucion(d: Path, nombre: str, estado: str, detalle: str = '', n: int = 0) -> None:
     p = d / 'ejecuciones.json'
     ej = json.loads(p.read_text()) if p.exists() else []
@@ -419,7 +432,9 @@ def hallazgo_importar(archivo: Path, ruta: Ruta = Path('.')) -> None:
             try:
                 puntaje.recalcular(h)
             except ValueError as e:
-                typer.secho(f'{h.id}: {e}', fg='yellow', err=True)
+                # Sin puntaje calculable no hay CVSS que mostrar: mejor ninguno que uno inventado.
+                typer.secho(f'{h.id}: {e}; se quita el CVSS', fg='yellow', err=True)
+                h.cvss = None
     corrida.guardar_hallazgos(d, hs)
     typer.echo(f'{n} hallazgos importados')
 
@@ -687,7 +702,7 @@ def bench(
     if d is None:
         raise typer.Exit(1)
     clave = clave or PKG_ROOT / 'bench' / app_nombre / 'clave-privada.yml'
-    r = benchmark.medir(corrida.cargar_hallazgos(d), clave)
+    r = benchmark.medir(corrida.cargar_hallazgos(d), clave, corrida.cargar_instantanea(d))
     (d / 'bench.json').write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding='utf-8')
     typer.echo(benchmark.resumen(r))
 

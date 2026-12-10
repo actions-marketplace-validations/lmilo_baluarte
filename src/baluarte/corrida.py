@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -103,6 +104,23 @@ def guardar_hallazgos(d: Path, hs: list[Hallazgo]) -> None:
     (d / 'hallazgos.json').write_text(_LISTA_H.dump_json(hs, indent=2).decode(), encoding='utf-8')
 
 
+def instantanea_escaneres(d: Path, nuevos: list[Hallazgo], herramientas: set[str]) -> None:
+    """Guarda lo que dijeron los escáneres antes de cualquier triage.
+
+    El benchmark mide con esto la línea base «solo escáneres»: después del triage, los
+    resultados de escáner quedan absorbidos por los de los agentes y ya no se pueden aislar.
+    """
+    p = d / 'hallazgos-escaneres.json'
+    previos = _LISTA_H.validate_json(p.read_text(encoding='utf-8')) if p.exists() else []
+    quedan = [h for h in previos if h.origen.split(':')[0] not in herramientas]
+    p.write_text(_LISTA_H.dump_json(fusionar(quedan, nuevos), indent=2).decode(), encoding='utf-8')
+
+
+def cargar_instantanea(d: Path) -> list[Hallazgo] | None:
+    p = d / 'hallazgos-escaneres.json'
+    return _LISTA_H.validate_json(p.read_text(encoding='utf-8')) if p.exists() else None
+
+
 def _sanear(h: Hallazgo) -> Hallazgo:
     h.evidencia = redact(h.evidencia)
     h.dano = redact(h.dano)
@@ -155,13 +173,60 @@ def fusionar(existentes: list[Hallazgo], nuevos: list[Hallazgo]) -> list[Hallazg
     return list(por_id.values())
 
 
+def _menciona(texto: str, recurso: str) -> bool:
+    """¿El recurso del agente («npm:tar y npm:minimatch») nombra el del escáner («npm:tar»)?"""
+    nombre = recurso.split(':', 1)[-1]
+    return bool(re.search(rf'(?<![\w@/.-]){re.escape(nombre)}(?![\w/.-])', texto))
+
+
+def _mismo_lugar(agente: Hallazgo, escaner: Hallazgo) -> bool:
+    ua, ub = agente.ubicacion, escaner.ubicacion
+    if ua.endpoint and ub.endpoint:
+        return ua.endpoint.strip() == ub.endpoint.strip()
+    if ua.archivo != ub.archivo:
+        return False
+    if ua.linea and ub.linea:
+        # Misma línea, o casi la misma si comparten CWE (los agentes citan la línea del sumidero).
+        return ua.linea == ub.linea or (
+            abs(ua.linea - ub.linea) <= 3 and bool(set(agente.cwe) & set(escaner.cwe))
+        )
+    if ua.linea or ub.linea or not (ua.recurso and ub.recurso):
+        return False
+    return ua.recurso == ub.recurso or _menciona(ua.recurso, ub.recurso)
+
+
+def absorber(hs: list[Hallazgo], triados: list[Hallazgo]) -> list[Hallazgo]:
+    """Un hallazgo de agente absorbe los de escáner sin triage del mismo lugar.
+
+    La huella incluye CWE y recurso, que el escáner suele no traer: sin esto, el mismo síntoma
+    queda dos veces (una triada y otra sin triage) y el reporte lo cuenta doble.
+    """
+    ids = {t.id for t in triados}
+    por_id = {h.id: h for h in hs}
+    fuera: set[str] = set()
+    for t in triados:
+        if t.estado == Estado.sin_triage or t.id not in por_id:
+            continue
+        destino = por_id[t.id]
+        for h in hs:
+            if h.id in ids or h.id in fuera or h.estado != Estado.sin_triage:
+                continue
+            if _mismo_lugar(destino, h):
+                if h.origen not in destino.duplicados and h.origen != destino.origen:
+                    destino.duplicados.append(h.origen)
+                destino.controles = sorted(set(destino.controles) | set(h.controles))
+                destino.cve = sorted(set(destino.cve) | set(h.cve))
+                fuera.add(h.id)
+    return [h for h in hs if h.id not in fuera]
+
+
 def importar_archivo(d: Path, archivo: Path) -> int:
     nuevos = _LISTA_H.validate_json(archivo.read_text(encoding='utf-8'))
     for n in nuevos:
         # Un agente propone; solo el verificador confirma.
         if n.estado == Estado.confirmado and not n.origen.startswith('verificador'):
             n.estado = Estado.sospecha
-    hs = fusionar(cargar_hallazgos(d), nuevos)
+    hs = absorber(fusionar(cargar_hallazgos(d), nuevos), nuevos)
     guardar_hallazgos(d, hs)
     return len(nuevos)
 

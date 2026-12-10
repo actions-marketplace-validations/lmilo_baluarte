@@ -24,7 +24,13 @@ def coincide(h: Hallazgo, item: dict) -> bool:
     ep = (item.get('endpoint') or '').lower()
     if ep and h.ubicacion.endpoint:
         a = h.ubicacion.endpoint.lower().replace('{id}', ':id')
-        return ep.replace('{id}', ':id') in a or a in ep.replace('{id}', ':id')
+        mismo = ep.replace('{id}', ':id') in a or a in ep.replace('{id}', ':id')
+        # Un endpoint tiene varias fallas posibles: con CWE en ambos lados, deben compartirlo.
+        # Se aplica igual a sembradas y señuelos.
+        cwe = item.get('cwe')
+        if mismo and cwe and h.cwe:
+            return cwe in h.cwe
+        return mismo
     recurso = (item.get('recurso') or '').lower()
     return bool(recurso and h.ubicacion.recurso and recurso in h.ubicacion.recurso.lower())
 
@@ -59,7 +65,7 @@ def _medir(reportados: list[Hallazgo], items: list[dict]) -> dict:
     }
 
 
-def medir(hallazgos: list[Hallazgo], clave: Path) -> dict:
+def medir(hallazgos: list[Hallazgo], clave: Path, escaneres: list[Hallazgo] | None = None) -> dict:
     data = yaml.safe_load(clave.read_text(encoding='utf-8'))
     if isinstance(data, dict) and 'sembradas' in data:
         items = [{**i, 'tipo': 'sembrada'} for i in data['sembradas']] + [
@@ -69,7 +75,11 @@ def medir(hallazgos: list[Hallazgo], clave: Path) -> dict:
         items = data.get('fallas', data) if isinstance(data, dict) else data
     final = [h for h in hallazgos if h.estado in (Estado.confirmado, Estado.sospecha)]
     confirmados = [h for h in hallazgos if h.estado == Estado.confirmado]
-    crudo = [h for h in hallazgos if h.origen.split(':')[0] not in ('agente', 'verificador')]
+    crudo = (
+        escaneres
+        if escaneres is not None
+        else [h for h in hallazgos if h.origen.split(':')[0] not in ('agente', 'verificador')]
+    )
     return {
         'final_confirmado_y_sospecha': _medir(final, items),
         'solo_confirmados': _medir(confirmados, items),
