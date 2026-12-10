@@ -1,0 +1,25 @@
+id: BAL-FAPI-004
+titulo: Documentación OpenAPI no expuesta sin querer
+frente: app
+descripcion: /docs, /redoc y /openapi.json están desactivados o protegidos en producción si la API no
+  es pública.
+stacks:
+- fastapi
+aplica_si:
+  stacks:
+  - fastapi
+metodo:
+- cli: app-pasivo
+severidad_base: baja
+mapeo:
+  asvs:
+  - v5.0.0-13.4.5
+  top10:
+  - A02:2025
+  api:
+  - API9:2023
+  cwe:
+  - CWE-200
+evidencia_cumple: app-pasivo pide esas rutas y fallan o piden sesión.
+arreglo_tipico: Pasa docs_url=None y openapi_url=None en producción.
+version_desde: 0.1.0

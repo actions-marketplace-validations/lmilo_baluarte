@@ -1,0 +1,27 @@
+id: BAL-FAPI-003
+titulo: Modelos de entrada y salida separados del ORM
+frente: authz
+descripcion: Los esquemas de entrada no permiten campos protegidos y response_model filtra campos sensibles
+  en la salida.
+stacks:
+- fastapi
+aplica_si:
+  stacks:
+  - fastapi
+metodo:
+- agente: authz-idor
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-15.3.3
+  - v5.0.0-15.3.1
+  top10:
+  - A01:2025
+  api:
+  - API3:2023
+  cwe:
+  - CWE-915
+  - CWE-213
+evidencia_cumple: El agente revisa los modelos pydantic de cada ruta que escribe o devuelve entidades.
+arreglo_tipico: Crea modelos Create/Update/Public separados y usa response_model.
+version_desde: 0.1.0

@@ -1,0 +1,44 @@
+rules:
+  - id: bal-log-datos-sensibles
+    # Qué detecta: console.* / logger.* / consola.* / log.* que reciben:
+    #   - una variable o propiedad con nombre de credencial (password, token, secret, authorization,
+    #     cookie, apiKey, refreshToken), o
+    #   - la petición casi entera: cabeceras completas (event.headers, req.headers, getHeaders()),
+    #     el cuerpo completo (readBody) o un objeto `body` leído de la petición.
+    # Los textos literales no cuentan (console.error('token inválido') no se marca).
+    # Qué NO detecta: datos personales o de salud por nombre de campo (documento, diagnóstico):
+    # dependen del dominio y los revisa el agente; tampoco loggers que serializan el error de la BD
+    # con los parámetros de la consulta.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Se registra una credencial o la petición completa en los logs. Registra solo identificadores
+      no sensibles y enmascara tokens, cookies y contraseñas antes de loggear.
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $X, ...)
+          - pattern: $LOGGER.$M(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|info|warn|error|debug|trace|fatal|success)$
+      - metavariable-regex:
+          metavariable: $LOGGER
+          regex: (?i)^(console|consola|logger|log|pino|winston|this\.logger|fastify\.log|req\.log)$
+      - focus-metavariable: $X
+      - pattern-either:
+          - patterns:
+              - pattern: $X
+              - metavariable-regex:
+                  metavariable: $X
+                  regex: (?i)^[\w$.?\[\]'"]*\b(password|passwd|contrasena|clave|token|access_?token|refresh_?token|secret|secreto|authorization|cookie|cookies|api_?key|apikey|session_?id|otp)\b['"\]]*$
+          - pattern: $E.headers
+          - pattern: $E.node.req.headers
+          - pattern: getHeaders(...)
+          - pattern: getRequestHeaders(...)
+          - pattern: await readBody(...)
+          - pattern: parseCookies(...)
+    metadata:
+      baluarte-controles: [BAL-LOG-001]
+      baluarte-severidad: media
+      cwe: ["CWE-532: Insertion of Sensitive Information into Log File"]
+      confidence: MEDIUM

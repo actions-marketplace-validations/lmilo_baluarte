@@ -1,0 +1,36 @@
+rules:
+  - id: bal-hash-contrasena-debil
+    # Qué detecta: contraseñas pasadas por un hash rápido (createHash md5/sha1/sha256/sha512, o
+    # las funciones md5()/sha1()/sha256() de paquetes) en lugar de una función lenta con sal.
+    # Una GPU prueba miles de millones de sha256 por segundo; argon2id, scrypt o bcrypt no.
+    # Qué NO detecta: bcrypt con costo bajo (< 10), pbkdf2 con pocas iteraciones, ni contraseñas
+    # con nombres neutros (data.valor); el agente revisa la configuración del hash.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Contraseña guardada con un hash rápido. Usa argon2id (o scrypt / bcrypt con costo ≥ 12);
+      en Nuxt, hashPassword() de nuxt-auth-utils ya usa scrypt.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.createHash($ALG).update($P, ...)
+              - pattern: createHash($ALG).update($P, ...)
+          - metavariable-regex:
+              metavariable: $ALG
+              regex: (?i)^['"](md5|sha1|sha-1|sha256|sha-256|sha512|sha-512)['"]$
+          - metavariable-regex:
+              metavariable: $P
+              regex: (?i).*(password|passwd|contrasena|clave|pwd).*
+      - patterns:
+          - pattern: $H($P)
+          - metavariable-regex:
+              metavariable: $H
+              regex: ^(md5|sha1|sha256|sha512|SHA256|MD5)$
+          - metavariable-regex:
+              metavariable: $P
+              regex: (?i).*(password|passwd|contrasena|clave|pwd).*
+    metadata:
+      baluarte-controles: [BAL-AUTH-001]
+      baluarte-severidad: alta
+      cwe: ["CWE-916: Use of Password Hash With Insufficient Computational Effort"]
+      confidence: HIGH

@@ -1,0 +1,21 @@
+# Resultados de auditorías reales: NUNCA al repo público
+.baluarte/
+auditorias/
+# Claves de respuesta del benchmark (se publican solo después de medir)
+bench/**/clave-privada*
+*.env
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.playwright-mcp/
+.herramientas/
+node_modules/
+.nuxt/
+.output/

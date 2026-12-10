@@ -1,0 +1,24 @@
+id: BAL-SUPA-003
+titulo: Políticas que no confían en datos editables por el usuario
+frente: datos
+descripcion: Las políticas usan auth.uid() o app_metadata, nunca user_metadata (el usuario puede cambiarlo)
+  ni columnas que el propio usuario puede actualizar para darse acceso.
+stacks:
+- supabase
+aplica_si:
+  stacks:
+  - supabase
+metodo:
+- agente: postgres-rls
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.3.1
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-639
+  - CWE-807
+evidencia_cumple: El agente revisa cada política y prueba a editar user_metadata para escalar.
+arreglo_tipico: Mueve roles y tenant a app_metadata o a una tabla que el usuario no puede escribir.
+version_desde: 0.1.0

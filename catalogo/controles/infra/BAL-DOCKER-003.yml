@@ -1,0 +1,22 @@
+id: BAL-DOCKER-003
+titulo: Imagen base mantenida y fijada por digest
+frente: infra
+descripcion: FROM usa una imagen oficial con soporte, fijada por @sha256. Un tag se puede reescribir y
+  una imagen vieja trae paquetes vulnerables.
+stacks:
+- docker
+aplica_si:
+  stacks:
+  - docker
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  top10:
+  - A03:2025
+  cwe:
+  - CWE-829
+  - CWE-1104
+evidencia_cumple: Todas las etapas FROM con digest y versión con soporte.
+arreglo_tipico: Fija `FROM node:22-slim@sha256:...` y deja que Dependabot o Renovate actualicen el digest.
+version_desde: 0.1.0

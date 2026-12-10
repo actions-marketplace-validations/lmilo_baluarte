@@ -1,0 +1,46 @@
+id: BAL-AUTH-009
+titulo: Recuperación de contraseña segura y sin enumeración
+frente: codigo
+descripcion: El enlace de recuperación es de un solo uso, vence pronto y no revela si el correo existe.
+  El login tampoco distingue usuario inexistente de contraseña errada.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-6.4.3
+  - v5.0.0-6.3.8
+  - v5.0.0-6.4.1
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-640
+  - CWE-204
+evidencia_cumple: El agente usa dos veces el mismo token (falla), espera a que venza (falla) y compara
+  respuestas para correos existentes e inexistentes (iguales).
+arreglo_tipico: Guarda el hash del token con vencimiento, márcalo usado al consumirlo y responde siempre
+  "si el correo existe, te llegará un enlace".
+version_desde: 0.1.0

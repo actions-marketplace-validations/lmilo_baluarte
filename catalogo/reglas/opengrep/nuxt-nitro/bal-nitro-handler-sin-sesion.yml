@@ -1,0 +1,53 @@
+rules:
+  - id: bal-nitro-handler-sin-sesion
+    # Qué detecta: un handler de Nitro (defineEventHandler / eventHandler / defineCachedEventHandler)
+    # en server/api o server/routes cuyo cuerpo no menciona ninguna verificación de sesión conocida.
+    # Qué NO detecta (y por eso es sospecha para el agente authz-idor, no un hallazgo confirmado):
+    #   - Un middleware de servidor (server/middleware) que ya exige sesión para todo /api: el
+    #     agente debe leerlo y descartar en bloque; la regla no ve otros archivos.
+    #   - Handlers pasados por referencia (defineEventHandler(miHandler)) o envueltos en un helper
+    #     propio (defineAuthHandler, withAuth): si el wrapper no se llama defineEventHandler, no se
+    #     marca; si el helper de sesión tiene un nombre fuera de la lista, sí se marca (falso positivo).
+    #   - Que la sesión verificada tenga además el rol o la propiedad correctos (eso es BAL-AUTHZ-002/003).
+    # Rutas públicas por convención (auth, login, health, webhooks, _nuxt_icon, og) quedan excluidas.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Sospecha (triage del agente): handler de Nitro sin verificación de sesión visible en el
+      archivo. Verificar si server/middleware cubre la ruta (middleware global que lanza 401); si
+      no la cubre y la ruta no es pública a propósito, exige la sesión con
+      `await requireUserSession(event)`.
+    paths:
+      include: ["**/server/api/**", "**/server/routes/**"]
+      exclude:
+        - "**/server/api/auth/**"
+        - "**/server/routes/auth/**"
+        - "**/server/api/_auth/**"
+        - "**/server/api/public/**"
+        - "**/server/api/webhooks/**"
+        - "**/server/routes/webhooks/**"
+        - "**/server/routes/.well-known/**"
+        - "**/server/api/_nuxt_icon/**"
+        - "*login*"
+        - "*logout*"
+        - "*register*"
+        - "*signup*"
+        - "*health*"
+        - "*status*"
+        - "*sitemap*"
+        - "*robots*"
+    patterns:
+      - pattern-either:
+          - pattern: defineEventHandler($H)
+          - pattern: eventHandler($H)
+          - pattern: defineCachedEventHandler($H, ...)
+      - pattern-not-regex: >-
+          (?i)\b(require|ensure|assert|check|verify|validate|get|use|fetch|load)_?(current)?_?(user|auth|session|sesion|usuario|admin|role|rol|permission|permiso|tenant|member|miembro)\w*\s*(<[^>]*>)?\s*\(
+      - pattern-not-regex: (?i)\bcontext\.(user|auth|session|sesion|usuario|tenant|principal)\b
+      - pattern-not-regex: (?i)\b(getServerSession|getToken|serverSupabaseUser|serverSupabaseClient|clerkClient|auth\.api\.getSession)\b
+    metadata:
+      baluarte-controles: [BAL-AUTHZ-001]
+      baluarte-severidad: media
+      cwe: ["CWE-862: Missing Authorization", "CWE-306: Missing Authentication for Critical Function"]
+      confidence: LOW
+      baluarte-triage: agente

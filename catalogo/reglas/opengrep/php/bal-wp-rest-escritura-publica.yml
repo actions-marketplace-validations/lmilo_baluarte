@@ -1,0 +1,26 @@
+rules:
+  - id: bal-wp-rest-escritura-publica
+    # Qué detecta: register_rest_route con un método que escribe (POST, PUT, PATCH, DELETE o las
+    # constantes CREATABLE / EDITABLE / DELETABLE / ALLMETHODS de WP_REST_Server) y
+    # 'permission_callback' => '__return_true': cualquiera, sin sesión, ejecuta la acción.
+    # No marca rutas de solo lectura públicas (GET con __return_true es un patrón legítimo).
+    # Qué NO detecta: permission_callback que solo chequea is_user_logged_in() sin capacidad ni
+    # nonce, ni acciones admin-ajax (wp_ajax_nopriv_); el agente revisa esos casos.
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Ruta REST que escribe y es pública (permission_callback __return_true). Exige
+      current_user_can() con la capacidad adecuada.
+    patterns:
+      - pattern: register_rest_route($NS, $R, $ARGS, ...)
+      - metavariable-regex:
+          metavariable: $ARGS
+          regex: (?s).*['"]permission_callback['"]\s*=>\s*['"]__return_true['"].*
+      - metavariable-regex:
+          metavariable: $ARGS
+          regex: (?s).*['"]methods['"]\s*=>\s*(['"](POST|PUT|PATCH|DELETE)|WP_REST_Server::(CREATABLE|EDITABLE|DELETABLE|ALLMETHODS)|\[[^\]]*(POST|PUT|PATCH|DELETE)).*
+    metadata:
+      baluarte-controles: [BAL-WP-001]
+      baluarte-severidad: alta
+      cwe: ["CWE-862: Missing Authorization"]
+      confidence: HIGH

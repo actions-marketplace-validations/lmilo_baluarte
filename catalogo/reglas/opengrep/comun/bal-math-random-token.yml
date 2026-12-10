@@ -1,0 +1,40 @@
+rules:
+  - id: bal-math-random-token
+    # Qué detecta: Math.random() usado para algo que debe ser impredecible: una variable, propiedad
+    # o función cuyo nombre habla de token, secreto, contraseña, OTP, código, nonce, sal, sesión,
+    # invitación o reset. Math.random no es criptográfico y su salida se puede predecir.
+    # Qué NO detecta: Math.random en funciones genéricas (randomString()) usadas después para
+    # tokens en otro archivo; el agente revisa dónde se usan esos helpers.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Math.random() no es seguro para tokens, códigos o contraseñas. Usa crypto.randomUUID(),
+      crypto.getRandomValues() o randomBytes() de node:crypto.
+    pattern-either:
+      - patterns:
+          - pattern: $V = <... Math.random() ...>
+          - metavariable-regex:
+              metavariable: $V
+              regex: (?i).*(token|secret|secreto|password|passwd|clave|contrasena|otp|code|codigo|nonce|salt|sal|session|sesion|invite|invitacion|reset|apikey|api_key|csrf|verif).*
+      - patterns:
+          - pattern: "{..., $V: <... Math.random() ...>, ...}"
+          - metavariable-regex:
+              metavariable: $V
+              regex: (?i).*(token|secret|secreto|password|passwd|clave|otp|code|codigo|nonce|salt|session|sesion|invite|reset|apikey|csrf|verif).*
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function $F(...) { ... }
+              - pattern-inside: |
+                  $F = (...) => { ... }
+              - pattern-inside: |
+                  $F = (...) => $BODY
+          - pattern: Math.random()
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(token|secret|secreto|password|passwd|clave|otp|code|codigo|nonce|salt|session|sesion|invite|reset|apikey|csrf|verif).*
+    metadata:
+      baluarte-controles: [BAL-AUTH-007]
+      baluarte-severidad: alta
+      cwe: ["CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"]
+      confidence: HIGH

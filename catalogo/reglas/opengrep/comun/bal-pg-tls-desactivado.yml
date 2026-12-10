@@ -1,0 +1,32 @@
+rules:
+  - id: bal-pg-tls-desactivado
+    # Qué detecta: conexiones a Postgres con TLS apagado o sin validar el certificado:
+    #   - sslmode=disable / sslmode=allow / sslmode=prefer en una cadena de conexión literal,
+    #   - ssl: false en postgres(), new Pool(), new Client(), drizzle(),
+    #   - ssl: { rejectUnauthorized: false } en esas mismas llamadas.
+    # rejectUnauthorized: false cifra pero acepta cualquier certificado: un intermediario puede
+    # suplantar a la BD. Neon/Render/Supabase emiten certificados válidos: no hace falta.
+    # Qué NO detecta: la cadena en una variable de entorno (la CLI no lee .env; el chequeo
+    # `cli: pg-catalogo` mira pg_stat_ssl en la conexión real) ni PGSSLMODE en la plataforma.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      La conexión a Postgres no usa TLS o no valida el certificado. Usa sslmode=verify-full (o
+      ssl: true / ssl: 'require' con validación) en todo entorno que no sea local.
+    pattern-either:
+      - pattern-regex: (?i)postgres(ql)?://[^\s'"`]*sslmode=(disable|allow|prefer)
+      - patterns:
+          - pattern-either:
+              - pattern: "postgres($U, {..., ssl: false, ...})"
+              - pattern: "new Pool({..., ssl: false, ...})"
+              - pattern: "new Client({..., ssl: false, ...})"
+              - pattern: "postgres($U, {..., ssl: {..., rejectUnauthorized: false, ...}, ...})"
+              - pattern: "new Pool({..., ssl: {..., rejectUnauthorized: false, ...}, ...})"
+              - pattern: "new Client({..., ssl: {..., rejectUnauthorized: false, ...}, ...})"
+              - pattern: "drizzle({..., connection: {..., ssl: false, ...}, ...})"
+              - pattern: "drizzle({..., connection: {..., ssl: {..., rejectUnauthorized: false, ...}, ...}, ...})"
+    metadata:
+      baluarte-controles: [BAL-DATA-005]
+      baluarte-severidad: media
+      cwe: ["CWE-295: Improper Certificate Validation", "CWE-319: Cleartext Transmission of Sensitive Information"]
+      confidence: HIGH

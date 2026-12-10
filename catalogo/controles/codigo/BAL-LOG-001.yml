@@ -1,0 +1,45 @@
+id: BAL-LOG-001
+titulo: Logs sin credenciales ni datos sensibles
+frente: codigo
+descripcion: Los logs no guardan contraseñas, tokens, cookies, cabeceras Authorization, cuerpos completos
+  de petición ni datos personales o de salud.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-log-datos-sensibles
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-16.2.5
+  - v5.0.0-14.2.4
+  top10:
+  - A09:2025
+  cwe:
+  - CWE-532
+evidencia_cumple: La regla no marca nada y el agente revisa los logs de errores y de auditoría.
+arreglo_tipico: Registra ids en lugar de objetos completos y configura redacción en el logger (pino redact).
+version_desde: 0.1.0

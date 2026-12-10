@@ -1,0 +1,28 @@
+id: BAL-IA-007
+titulo: Consumo del modelo con límites
+frente: ia
+descripcion: Las llamadas al modelo tienen tope de tokens, timeouts, límites por usuario y presupuesto,
+  y los bucles de agentes tienen máximo de pasos.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-llm-sin-max-tokens
+- agente: ia-agentes
+severidad_base: media
+mapeo:
+  llm:
+  - LLM06:2026
+  api:
+  - API4:2023
+  cwe:
+  - CWE-770
+evidencia_cumple: La regla no marca llamadas sin tope y el agente revisa límites por usuario.
+arreglo_tipico: Fija max_tokens, un máximo de iteraciones y rate limiting por usuario.
+version_desde: 0.1.0

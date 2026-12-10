@@ -1,0 +1,52 @@
+id: BAL-AUTH-006
+titulo: JWT verificados con algoritmo fijo, expiración y audiencia
+frente: codigo
+descripcion: Todo JWT que se acepta se verifica con la llave correcta y una lista cerrada de algoritmos,
+  y se comprueban exp y aud. Nada de alg none ni de decodificar sin verificar.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-jwt-alg-none
+  - bal-python-jwt-sin-verificar
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-9.1.1
+  - v5.0.0-9.1.2
+  - v5.0.0-9.2.1
+  - v5.0.0-9.2.3
+  top10:
+  - A07:2025
+  - A04:2025
+  api:
+  - API2:2023
+  cwe:
+  - CWE-347
+evidencia_cumple: Las reglas no marcan nada y el agente prueba un token con firma alterada y uno vencido.
+arreglo_tipico: 'Usa jwtVerify (jose) o jwt.verify con algorithms: [...] y audience; no tomes decisiones
+  con jwt.decode.'
+version_desde: 0.1.0

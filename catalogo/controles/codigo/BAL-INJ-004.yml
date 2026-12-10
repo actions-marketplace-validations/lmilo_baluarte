@@ -1,0 +1,35 @@
+id: BAL-INJ-004
+titulo: Sin contaminación de prototipos con datos del cliente
+frente: codigo
+descripcion: Los merges profundos y asignaciones dinámicas de claves con datos del cliente ignoran __proto__,
+  constructor y prototype.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- cloudflare-workers
+- expo
+- drizzle
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - cloudflare-workers
+  - expo
+  - drizzle
+metodo:
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-15.3.6
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-1321
+evidencia_cumple: El agente revisa los merges de objetos con entrada del usuario y prueba __proto__.
+arreglo_tipico: Valida con un esquema estricto antes de mezclar, o usa Map / Object.create(null).
+version_desde: 0.1.0

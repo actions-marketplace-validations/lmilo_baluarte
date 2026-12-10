@@ -1,0 +1,26 @@
+id: BAL-WP-003
+titulo: Salida escapada y entrada saneada en el plugin
+frente: codigo
+descripcion: Todo lo que se imprime pasa por esc_html, esc_attr, esc_url o wp_kses, y todo $_GET/$_POST
+  se sanea.
+stacks:
+- wordpress-plugin
+aplica_si:
+  stacks:
+  - wordpress-plugin
+metodo:
+- herramienta: phpcs
+  reglas:
+  - WordPress.Security.EscapeOutput
+  - WordPress.Security.ValidatedSanitizedInput
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-1.2.1
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-79
+evidencia_cumple: PHPCS con las reglas WordPress.Security sin hallazgos.
+arreglo_tipico: Escapa al imprimir y sanea al leer con las funciones de WordPress.
+version_desde: 0.1.0

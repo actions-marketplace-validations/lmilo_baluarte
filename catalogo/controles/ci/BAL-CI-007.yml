@@ -1,0 +1,26 @@
+id: BAL-CI-007
+titulo: Agentes de IA en CI no procesan texto ajeno con herramientas privilegiadas
+frente: ci
+descripcion: 'Un bot de IA disparado por issues o PRs de cualquiera no tiene shell, token con escritura
+  ni secretos. Es el patrón de PromptPwnd y Clinejection: el título del issue da las órdenes.'
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  llm:
+  - LLM01:2026
+  - LLM03:2026
+  agentic:
+  - ASI01:2026
+  - ASI02:2026
+  cwe:
+  - CWE-1427
+evidencia_cumple: Ningún workflow con IA disparable por terceros tiene herramientas de escritura ni secretos.
+arreglo_tipico: Limita el trigger a colaboradores, quita Bash y escrituras al agente y separa el job que
+  actúa del que lee texto ajeno.
+version_desde: 0.1.0

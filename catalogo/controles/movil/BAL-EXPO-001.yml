@@ -1,0 +1,23 @@
+id: BAL-EXPO-001
+titulo: Datos sensibles en almacenamiento seguro
+frente: movil
+descripcion: Tokens y credenciales se guardan con expo-secure-store (Keychain/Keystore), no en AsyncStorage.
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-expo-asyncstorage-secreto
+severidad_base: alta
+mapeo:
+  masvs:
+  - MASVS-STORAGE-1
+  cwe:
+  - CWE-922
+  - CWE-312
+evidencia_cumple: La regla no marca secretos en AsyncStorage.
+arreglo_tipico: Migra a SecureStore.setItemAsync y borra la copia vieja.
+version_desde: 0.1.0

@@ -1,0 +1,21 @@
+rules:
+  - id: bal-python-jwt-sin-verificar
+    # Qué detecta (PyJWT y python-jose): decodificar un JWT sin verificar la firma
+    # (options={"verify_signature": False}, verify=False) o aceptando el algoritmo "none".
+    # Qué NO detecta: jwt.decode sin `algorithms=` (PyJWT 2 ya lo exige) ni falta de validación de
+    # audiencia; el agente lo revisa.
+    languages: [python]
+    severity: ERROR
+    message: >-
+      El JWT se decodifica sin verificar la firma o aceptando "none". Verifica siempre con la
+      llave y una lista explícita de algoritmos.
+    pattern-either:
+      - pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+      - pattern: jwt.decode(..., verify=False, ...)
+      - pattern: jwt.decode(..., algorithms=[..., "none", ...], ...)
+      - pattern: jwt.encode(..., algorithm="none", ...)
+    metadata:
+      baluarte-controles: [BAL-AUTH-006]
+      baluarte-severidad: alta
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      confidence: HIGH

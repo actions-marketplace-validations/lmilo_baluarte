@@ -1,0 +1,28 @@
+id: BAL-SEC-002
+titulo: Sin secretos vivos en el historial de git
+frente: secretos
+descripcion: Un secreto borrado en un commit posterior sigue en el historial y en cada clon. Si el repo
+  es o fue público, hay que asumir que ya lo copiaron.
+stacks:
+- git
+aplica_si:
+  stacks:
+  - git
+metodo:
+- herramienta: betterleaks
+  reglas:
+  - '*'
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-798
+  - CWE-540
+evidencia_cumple: betterleaks sobre todo el historial sin hallazgos, o cada secreto histórico rotado y
+  anotado.
+arreglo_tipico: Rota el secreto primero (es lo único que lo invalida). Reescribir el historial con git
+  filter-repo es opcional y no reemplaza la rotación.
+version_desde: 0.1.0

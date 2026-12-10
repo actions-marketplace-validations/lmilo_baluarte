@@ -1,0 +1,46 @@
+id: BAL-APP-006
+titulo: TLS vigente y redirección a HTTPS
+frente: app
+descripcion: 'Solo para objetivos remotos verificados: TLS 1.2 o superior, certificado público válido
+  y redirección de HTTP a HTTPS en las páginas del navegador.'
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-12.1.1
+  - v5.0.0-12.2.1
+  - v5.0.0-12.2.2
+  - v5.0.0-4.1.2
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-319
+  - CWE-295
+evidencia_cumple: app-pasivo comprueba versión de TLS, validez del certificado y la redirección.
+arreglo_tipico: Activa HTTPS forzado en la plataforma (Always Use HTTPS, Force HTTPS) y desactiva TLS
+  1.0/1.1.
+version_desde: 0.1.0

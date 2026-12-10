@@ -1,0 +1,29 @@
+id: BAL-SPA-001
+titulo: Tokens de sesión fuera del almacenamiento del navegador
+frente: codigo
+descripcion: Los tokens de sesión no se guardan en localStorage ni sessionStorage, donde cualquier script
+  los lee.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-token-localstorage
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-14.3.3
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-922
+evidencia_cumple: La regla no marca tokens en el almacenamiento del navegador.
+arreglo_tipico: Usa una cookie HttpOnly emitida por el servidor (patrón BFF).
+version_desde: 0.1.0

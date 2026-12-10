@@ -1,0 +1,31 @@
+id: BAL-DATA-003
+titulo: El rol de la app tiene privilegios mínimos
+frente: datos
+descripcion: El rol con el que se conecta la app no es superusuario, no tiene BYPASSRLS ni CREATEROLE,
+  no es dueño de las tablas (o estas tienen FORCE RLS), no puede crear objetos en public y PUBLIC no tiene
+  permisos de escritura.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- cli: pg-catalogo
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.2.2
+  top10:
+  - A01:2025
+  - A02:2025
+  cwe:
+  - CWE-250
+  - CWE-269
+evidencia_cumple: pg-catalogo inspecciona pg_roles, dueños y grants y no encuentra privilegios de más.
+arreglo_tipico: Crea un rol de app sin atributos especiales, dale solo SELECT/INSERT/UPDATE/DELETE en
+  sus tablas, REVOKE CREATE ON SCHEMA public FROM PUBLIC, y aplica todo por una migración revisada.
+version_desde: 0.1.0

@@ -1,0 +1,26 @@
+id: BAL-NUBE-003
+titulo: Base gestionada con acceso acotado
+frente: nube
+descripcion: En Neon o Supabase, la rama de producción está protegida, la app no usa el rol dueño y el
+  acceso público por IP está restringido cuando la plataforma lo permite.
+stacks:
+- postgres
+- supabase
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+metodo:
+- agente: nube-cuentas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.2.2
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-250
+  - CWE-668
+evidencia_cumple: El agente revisa ramas protegidas, roles y restricciones de IP del proyecto.
+arreglo_tipico: Protege la rama principal, crea un rol para la app y limita IPs permitidas.
+version_desde: 0.1.0

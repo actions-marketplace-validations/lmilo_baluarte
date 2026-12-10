@@ -1,0 +1,49 @@
+id: BAL-AUTHZ-006
+titulo: Sin asignación masiva en escrituras
+frente: authz
+descripcion: Los inserts y updates usan solo los campos permitidos. El cliente no puede fijar ownerId,
+  tenantId, rol, estado ni montos aprobados mandando campos extra.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-nitro-readbody-a-drizzle
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-15.3.3
+  - v5.0.0-8.2.3
+  top10:
+  - A01:2025
+  api:
+  - API3:2023
+  cwe:
+  - CWE-915
+evidencia_cumple: Ninguna escritura recibe el cuerpo entero; el agente prueba a mandar un campo protegido
+  y no se guarda.
+arreglo_tipico: Valida con un esquema estricto (zod) y arma el objeto a guardar campo por campo; el dueño
+  y el tenant salen de la sesión.
+version_desde: 0.1.0

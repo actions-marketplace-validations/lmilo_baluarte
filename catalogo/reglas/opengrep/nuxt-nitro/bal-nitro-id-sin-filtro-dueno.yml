@@ -1,0 +1,65 @@
+rules:
+  - id: bal-nitro-id-sin-filtro-dueno
+    # Qué detecta: un id que llega de la URL (getRouterParam, getRouterParams, getQuery) y se usa
+    # como ÚNICO filtro de una consulta Drizzle: where(eq(col, id)) o findFirst({ where: eq(col, id) }).
+    # Si el where combina el id con otra condición (and(eq(t.id, id), eq(t.ownerId, user.id))), no marca.
+    # Es una SOSPECHA de IDOR/BOLA para el agente authz-idor, no un hallazgo: muchas veces la
+    # propiedad se verifica después de leer la fila (if (fila.ownerId !== user.id) throw) o la
+    # aplica una política RLS. El agente lo confirma con dos usuarios ficticios.
+    # Qué NO detecta: ids que llegan por readBody, ids renombrados en otra función, consultas con
+    # sql`` crudo o con la API relacional usando objetos de filtro ({ id }) en lugar de eq().
+    languages: [typescript, javascript]
+    severity: WARNING
+    paths:
+      exclude:
+        - "**/server/api/auth/**"
+        - "**/server/routes/auth/**"
+        - "**/server/api/_auth/**"
+        - "**/server/api/public/**"
+        - "**/server/api/webhooks/**"
+        - "**/server/routes/webhooks/**"
+        - "*login*"
+        - "*logout*"
+        - "*health*"
+    message: >-
+      Sospecha (triage del agente): el id de la URL es el único filtro de la consulta. Verificar si
+      server/middleware cubre la ruta (sesión y contexto de tenant) y si una política RLS o un
+      chequeo posterior limita el recurso al usuario o tenant de la sesión; si no, agrega el filtro
+      por dueño/tenant en el where.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $ID = getRouterParam(...)
+              ...
+          - pattern-inside: |
+              $ID = Number(getRouterParam(...))
+              ...
+          - pattern-inside: |
+              $ID = parseInt(getRouterParam(...), ...)
+              ...
+          - pattern-inside: |
+              $ID = getRouterParam(...)!
+              ...
+          - pattern-inside: |
+              $ID = getRouterParams(...).$K
+              ...
+          - pattern-inside: |
+              $ID = getQuery(...).$K
+              ...
+          - pattern-inside: |
+              const { ..., $ID, ... } = getRouterParams(...)
+              ...
+          - pattern-inside: |
+              const { ..., $ID, ... } = getQuery(...)
+              ...
+      - pattern-either:
+          - pattern: $Q.where(eq($COL, $ID))
+          - pattern: $Q.where(eq($COL, Number($ID)))
+          - pattern: "$Q.$FIND({..., where: eq($COL, $ID), ...})"
+          - pattern: "$Q.$FIND({..., where: eq($COL, Number($ID)), ...})"
+    metadata:
+      baluarte-controles: [BAL-AUTHZ-002]
+      baluarte-severidad: media
+      cwe: ["CWE-639: Authorization Bypass Through User-Controlled Key"]
+      confidence: LOW
+      baluarte-triage: agente

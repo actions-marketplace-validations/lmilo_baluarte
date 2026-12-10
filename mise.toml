@@ -1,0 +1,16 @@
+# Versiones fijadas a propósito: nunca "latest" (ver PLAN §2, incidente Trivy 2026).
+[tools]
+python = "3.12"
+uv = "0.11.21"
+# opengrep NO va por mise: aqua busca el asset "manylinux" de la v1 y la attestation
+# de mise falla con su TSA. Lo instala `baluarte herramientas instalar` con sha256 fijado
+# (verificado con cosign contra el workflow oficial). Ver herramientas.lock.yml.
+"aqua:betterleaks/betterleaks" = "1.10.1"
+"aqua:google/osv-scanner" = "2.7.1"
+"aqua:zizmorcore/zizmor" = "1.33.1"
+"aqua:rhysd/actionlint" = "1.7.12"
+"aqua:hadolint/hadolint" = "2.16.1"
+"aqua:anchore/syft" = "1.57.2"
+"aqua:ast-grep/ast-grep" = "0.51.3"
+"pipx:checkov" = "3.4.14"
+"pipx:bandit" = "1.9.4"

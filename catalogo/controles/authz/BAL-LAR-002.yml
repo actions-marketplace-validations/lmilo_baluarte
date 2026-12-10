@@ -1,0 +1,28 @@
+id: BAL-LAR-002
+titulo: Modelos Eloquent con $fillable explícito
+frente: authz
+descripcion: Los modelos declaran $fillable (o $guarded con las columnas sensibles) y los controladores
+  usan $request->validated().
+stacks:
+- laravel
+aplica_si:
+  stacks:
+  - laravel
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-laravel-guarded-vacio
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-15.3.3
+  top10:
+  - A01:2025
+  api:
+  - API3:2023
+  cwe:
+  - CWE-915
+evidencia_cumple: La regla no marca $guarded vacío y el agente revisa los $fillable sensibles.
+arreglo_tipico: Declara $fillable y reemplaza $request->all() por $request->validated().
+version_desde: 0.1.0

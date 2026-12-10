@@ -1,0 +1,30 @@
+id: BAL-DATA-002
+titulo: Políticas RLS sin condiciones permisivas
+frente: datos
+descripcion: Ninguna política usa USING (true) o WITH CHECK (true) para roles que usa la app, ni deja
+  UPDATE sin WITH CHECK (permite mover filas a otro tenant).
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- cli: pg-catalogo
+- agente: postgres-rls
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.4.1
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-863
+  - CWE-1220
+evidencia_cumple: 'pg-catalogo revisa pg_policies: ninguna expresión trivial y cada UPDATE/INSERT con
+  WITH CHECK.'
+arreglo_tipico: Reescribe la política con la condición de tenant en USING y en WITH CHECK.
+version_desde: 0.1.0

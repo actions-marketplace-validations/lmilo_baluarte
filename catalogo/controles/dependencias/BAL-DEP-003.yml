@@ -1,0 +1,24 @@
+id: BAL-DEP-003
+titulo: Sin paquetes sospechosos ni scripts de instalación inesperados
+frente: dependencias
+descripcion: Se revisan paquetes con nombre parecido a uno popular, publicados hace pocos días, sin mantenedor
+  conocido o con scripts postinstall que descargan o ejecutan código.
+stacks: []
+aplica_si:
+  siempre: true
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-15.2.4
+  top10:
+  - A03:2025
+  - A08:2025
+  cwe:
+  - CWE-506
+  - CWE-829
+evidencia_cumple: El agente lista las dependencias con scripts de instalación y cada una está justificada.
+arreglo_tipico: Quita el paquete o fíjalo a una versión revisada; en pnpm, usa onlyBuiltDependencies para
+  permitir scripts solo a los paquetes que los necesitan.
+version_desde: 0.1.0

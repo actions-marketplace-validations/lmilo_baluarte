@@ -1,0 +1,28 @@
+id: BAL-SUPA-002
+titulo: La llave service_role nunca llega al cliente
+frente: datos
+descripcion: 'La llave service_role (o secret key) salta RLS: solo vive en el servidor o en Edge Functions.'
+stacks:
+- supabase
+aplica_si:
+  stacks:
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-supabase-service-role-cliente
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  - v5.0.0-8.3.1
+  top10:
+  - A01:2025
+  - A04:2025
+  cwe:
+  - CWE-798
+  - CWE-200
+evidencia_cumple: Las reglas no la encuentran en código de cliente ni en variables públicas.
+arreglo_tipico: Rota la llave en el panel, quítala del cliente y mueve esas operaciones a una función
+  de servidor.
+version_desde: 0.1.0

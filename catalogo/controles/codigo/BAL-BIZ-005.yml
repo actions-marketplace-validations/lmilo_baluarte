@@ -1,0 +1,41 @@
+id: BAL-BIZ-005
+titulo: Acciones de alto impacto con confirmación reforzada
+frente: codigo
+descripcion: Borrados masivos, cambios de rol, cambios de cuenta bancaria o pagos piden reautenticación
+  o una segunda aprobación.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-2.3.5
+  - v5.0.0-7.5.3
+  top10:
+  - A06:2025
+evidencia_cumple: El agente identifica las acciones de alto impacto y cada una exige el paso adicional.
+arreglo_tipico: Pide la contraseña o un segundo factor antes de ejecutar, o un flujo de aprobación por
+  otra persona.
+version_desde: 0.1.0

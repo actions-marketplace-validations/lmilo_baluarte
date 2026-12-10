@@ -1,0 +1,39 @@
+id: BAL-SEC-004
+titulo: Sin secretos en configuración o variables que llegan al cliente
+frente: secretos
+descripcion: runtimeConfig.public de Nuxt y las variables NUXT_PUBLIC_, VITE_, NEXT_PUBLIC_ y EXPO_PUBLIC_
+  se copian al JavaScript que descarga el navegador o la app. Lo que va ahí es público.
+stacks:
+- nuxt-nitro
+- vite-react
+- nextjs
+- expo
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - vite-react
+  - nextjs
+  - expo
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-nuxt-public-config-secreto
+  - bal-env-publica-secreto
+- agente: nube-config
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  - v5.0.0-14.3.3
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-200
+  - CWE-798
+  masvs:
+  - MASVS-STORAGE-2
+evidencia_cumple: Ninguna clave pública con nombre de secreto; el agente confirma en la plataforma que
+  las variables públicas no contienen llaves de servidor.
+arreglo_tipico: Mueve el valor a runtimeConfig privado o a una variable sin prefijo público, léelo solo
+  en el servidor y rota la llave.
+version_desde: 0.1.0

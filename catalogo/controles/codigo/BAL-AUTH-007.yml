@@ -1,0 +1,39 @@
+id: BAL-AUTH-007
+titulo: Valores secretos generados con un generador criptográfico
+frente: codigo
+descripcion: Tokens de recuperación, invitaciones, OTP, ids de sesión y contraseñas temporales salen de
+  crypto.randomUUID / getRandomValues / randomBytes (o secrets en Python), nunca de Math.random.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- cloudflare-workers
+- expo
+- drizzle
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - cloudflare-workers
+  - expo
+  - drizzle
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-math-random-token
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-11.5.1
+  - v5.0.0-7.2.3
+  - v5.0.0-6.4.1
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-338
+evidencia_cumple: La regla no marca Math.random en contextos de token.
+arreglo_tipico: Reemplaza por crypto.randomUUID() o randomInt() de node:crypto.
+version_desde: 0.1.0

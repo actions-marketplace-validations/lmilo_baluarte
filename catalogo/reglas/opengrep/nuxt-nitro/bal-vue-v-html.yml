@@ -1,0 +1,21 @@
+rules:
+  - id: bal-vue-v-html
+    # Qué detecta: la directiva v-html con una expresión que no pasa visiblemente por un
+    # sanitizador (DOMPurify.sanitize, sanitize*, purify*) ni es un texto de i18n ($t / t).
+    # Qué NO detecta: el origen del dato. Si el HTML lo genera el propio servidor desde Markdown
+    # ya saneado, es un falso positivo: el agente sigue el dato hasta su origen. Tampoco ve
+    # innerHTML asignado en el script ni componentes que renderizan HTML por dentro (p. ej. un
+    # <MDC :value> con contenido del usuario).
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      v-html renderiza HTML sin escapar. Si el contenido puede venir de un usuario, sanitízalo con
+      DOMPurify (o renderiza texto con {{ }}). Si viene de una fuente de confianza, documéntalo.
+    paths:
+      include: ["*.vue"]
+    pattern-regex: v-html\s*=\s*"(?!\s*(\$?t\(|[^"]*(?i:sanitiz|purify)))[^"]+"
+    metadata:
+      baluarte-controles: [BAL-XSS-001]
+      baluarte-severidad: media
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      confidence: MEDIUM

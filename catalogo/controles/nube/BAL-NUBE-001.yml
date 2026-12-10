@@ -1,0 +1,34 @@
+id: BAL-NUBE-001
+titulo: Tokens de API de las cuentas con alcance mínimo y vencimiento
+frente: nube
+descripcion: Los tokens de Cloudflare, Vercel, Render, Neon, Supabase y GitHub usados en CI o scripts
+  tienen el alcance justo y fecha de vencimiento.
+stacks:
+- render
+- netlify
+- vercel
+- cloudflare-workers
+- supabase
+- github-actions
+aplica_si:
+  stacks:
+  - render
+  - netlify
+  - vercel
+  - cloudflare-workers
+  - supabase
+  - github-actions
+metodo:
+- agente: nube-cuentas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.2
+  - v5.0.0-13.3.4
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-250
+evidencia_cumple: 'El agente revisa cada token declarado: permisos mínimos y con vencimiento.'
+arreglo_tipico: Reemplaza tokens globales por tokens con alcance a un proyecto y vencimiento.
+version_desde: 0.1.0

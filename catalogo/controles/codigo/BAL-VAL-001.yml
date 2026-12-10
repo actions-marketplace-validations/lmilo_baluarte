@@ -1,0 +1,42 @@
+id: BAL-VAL-001
+titulo: Entrada validada con esquema en el servidor
+frente: codigo
+descripcion: 'Cada handler que recibe cuerpo, query o parámetros los valida con un esquema (zod, valibot,
+  pydantic, FormRequest) en el servidor: tipos, largos y formatos.'
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-2.2.1
+  - v5.0.0-2.2.2
+  top10:
+  - A06:2025
+  cwe:
+  - CWE-20
+evidencia_cumple: 'El agente revisa los handlers que escriben: todos usan readValidatedBody o equivalente.'
+arreglo_tipico: Usa readValidatedBody(event, schema.parse) y getValidatedQuery en vez de readBody/getQuery.
+version_desde: 0.1.0

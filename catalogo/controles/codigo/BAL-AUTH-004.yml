@@ -1,0 +1,42 @@
+id: BAL-AUTH-004
+titulo: Sesión nueva al autenticarse o cambiar privilegios
+frente: codigo
+descripcion: Al iniciar sesión o elevar privilegios se emite una sesión nueva y se descarta la anterior,
+  para evitar fijación de sesión.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-7.2.4
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-384
+evidencia_cumple: 'El agente compara la cookie antes y después del login: cambia.'
+arreglo_tipico: Reemplaza la sesión completa en el login (replaceUserSession / regenerate) en vez de agregarle
+  datos.
+version_desde: 0.1.0

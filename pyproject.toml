@@ -1,0 +1,51 @@
+[project]
+name = "baluarte"
+version = "0.1.0"
+description = "Asesor de seguridad con IA que audita SOLO tus propios proyectos: escáneres deterministas + agente + verificación adversarial, con cobertura declarada por control / AI security advisor for your OWN projects"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Camilo Rincón" }]
+keywords = ["security", "audit", "owasp", "asvs", "sast", "dast", "claude-code", "seguridad"]
+dependencies = [
+  "pydantic>=2.7",
+  "pyyaml>=6",
+  "typer>=0.12",
+  "httpx>=0.27",
+  "dnspython>=2.6",
+  "cvss>=3.6",
+  "jinja2>=3.1",
+]
+
+[project.scripts]
+baluarte = "baluarte.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/baluarte"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"catalogo" = "baluarte/_datos/catalogo"
+"mise.toml" = "baluarte/_datos/mise.toml"
+"herramientas.lock.yml" = "baluarte/_datos/herramientas.lock.yml"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# El formateador ya ajusta el código; quedan cadenas de texto largas en español.
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

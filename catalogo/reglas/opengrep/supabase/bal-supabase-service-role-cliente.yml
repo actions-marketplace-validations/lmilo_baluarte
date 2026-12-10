@@ -1,0 +1,31 @@
+rules:
+  - id: bal-supabase-service-role-cliente
+    # Qué detecta: createClient() de @supabase/supabase-js con una llave cuyo nombre indica
+    # service_role / secret en código que se ejecuta en el cliente (todo lo que no está en
+    # server/, api/, supabase/functions ni archivos *.server.*). La service_role salta RLS: en el
+    # navegador o en la app equivale a dar la BD entera.
+    # Qué NO detecta: la llave pegada como literal (betterleaks la ve), ni el uso legítimo en el
+    # servidor. En un SPA de Vite todo src/ es cliente; en Nuxt/Next, server/ y api/ son servidor.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Llave service_role de Supabase en código de cliente: salta RLS. Úsala solo en el servidor o en
+      Edge Functions; el cliente usa la anon/publishable key con RLS activo. Rota la llave.
+    paths:
+      exclude:
+        - "**/server/**"
+        - "**/api/**"
+        - "**/supabase/functions/**"
+        - "*.server.*"
+        - "**/scripts/**"
+        - "**/seed*"
+    patterns:
+      - pattern: createClient($URL, $KEY, ...)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*(service_?role|secret|sb_secret).*
+    metadata:
+      baluarte-controles: [BAL-SUPA-002]
+      baluarte-severidad: critica
+      cwe: ["CWE-798: Use of Hard-coded Credentials", "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"]
+      confidence: HIGH

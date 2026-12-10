@@ -1,0 +1,34 @@
+id: BAL-DJ-004
+titulo: SQL parametrizado en Python
+frente: datos
+descripcion: cursor.execute, raw(), extra() y text() reciben parámetros, nunca SQL armado con f-strings,
+  % o concatenación.
+stacks:
+- django
+- drf
+- fastapi
+aplica_si:
+  stacks:
+  - django
+  - drf
+  - fastapi
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-python-sql-dinamico
+- herramienta: bandit
+  reglas:
+  - B608
+  - B610
+  - B611
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-1.2.4
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-89
+evidencia_cumple: La regla y bandit no marcan SQL dinámico.
+arreglo_tipico: Pasa los valores como parámetros y usa el ORM para filtros.
+version_desde: 0.1.0

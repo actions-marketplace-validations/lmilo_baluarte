@@ -1,0 +1,26 @@
+id: BAL-DJ-002
+titulo: Ajustes de seguridad de Django activos
+frente: codigo
+descripcion: SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE, SECURE_HSTS_SECONDS y SECURE_PROXY_SSL_HEADER
+  están configurados para producción (`manage.py check --deploy` sin avisos).
+stacks:
+- django
+- drf
+aplica_si:
+  stacks:
+  - django
+  - drf
+metodo:
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-3.3.1
+  - v5.0.0-3.4.1
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-614
+evidencia_cumple: El agente revisa settings y la salida de check --deploy.
+arreglo_tipico: Configura los ajustes en el settings de producción.
+version_desde: 0.1.0

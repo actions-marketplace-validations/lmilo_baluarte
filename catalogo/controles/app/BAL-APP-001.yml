@@ -1,0 +1,48 @@
+id: BAL-APP-001
+titulo: Cabeceras de seguridad presentes
+frente: app
+descripcion: 'Las respuestas HTML traen Content-Security-Policy (con frame-ancestors), Strict-Transport-Security
+  en HTTPS y X-Content-Type-Options: nosniff, y una Referrer-Policy.'
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-3.4.1
+  - v5.0.0-3.4.3
+  - v5.0.0-3.4.4
+  - v5.0.0-3.4.5
+  - v5.0.0-3.4.6
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-693
+  - CWE-1021
+evidencia_cumple: app-pasivo ve las cuatro cabeceras con valores válidos en la página principal y en una
+  ruta de API.
+arreglo_tipico: En Nuxt, nuxt-security o routeRules con headers; en Netlify/Vercel, el bloque headers
+  de la plataforma.
+version_desde: 0.1.0

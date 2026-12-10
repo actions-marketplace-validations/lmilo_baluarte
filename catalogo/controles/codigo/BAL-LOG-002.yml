@@ -1,0 +1,42 @@
+id: BAL-LOG-002
+titulo: Eventos de seguridad registrados
+frente: codigo
+descripcion: Logins fallidos y exitosos, denegaciones de autorización, cambios de rol y de credenciales
+  quedan registrados con quién, cuándo y desde dónde.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: modelo-amenazas
+severidad_base: baja
+mapeo:
+  asvs:
+  - v5.0.0-16.3.1
+  - v5.0.0-16.3.2
+  top10:
+  - A09:2025
+  cwe:
+  - CWE-778
+evidencia_cumple: El agente provoca un login fallido y un 403 y encuentra ambos eventos en el log.
+arreglo_tipico: Agrega un registro de auditoría en los puntos de autenticación y autorización.
+version_desde: 0.1.0

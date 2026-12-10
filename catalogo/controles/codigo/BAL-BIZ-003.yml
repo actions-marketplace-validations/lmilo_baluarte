@@ -1,0 +1,45 @@
+id: BAL-BIZ-003
+titulo: Operaciones concurrentes atómicas
+frente: codigo
+descripcion: Las operaciones que leen y luego escriben (saldo, cupo, inventario, consecutivos) corren
+  en una transacción con bloqueo o con una condición en el update. Dos peticiones simultáneas no deben
+  gastar dos veces lo mismo.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-2.3.3
+  - v5.0.0-2.3.4
+  - v5.0.0-15.4.2
+  top10:
+  - A06:2025
+  cwe:
+  - CWE-362
+  - CWE-367
+evidencia_cumple: El agente manda peticiones paralelas a la operación crítica y el resultado es consistente.
+arreglo_tipico: Usa db.transaction con SELECT ... FOR UPDATE o un UPDATE condicional (where saldo >= monto).
+version_desde: 0.1.0

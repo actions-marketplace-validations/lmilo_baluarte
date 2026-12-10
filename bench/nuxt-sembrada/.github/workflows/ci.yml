@@ -1,0 +1,21 @@
+name: revision-pr
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Saludo
+        run: echo "Revisando PR ${{ github.event.pull_request.title }}"
+      - name: Build
+        run: |
+          npm install -g pnpm
+          pnpm install
+          pnpm build

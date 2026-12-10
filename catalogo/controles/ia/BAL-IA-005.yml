@@ -1,0 +1,26 @@
+id: BAL-IA-005
+titulo: Servidores MCP y herramientas de terceros fijados y revisados
+frente: ia
+descripcion: Los servidores MCP y plugins de herramientas se fijan por versión, sus descripciones se revisan
+  (tool poisoning) y un cambio de definición exige aprobarlos de nuevo (rug pull).
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  llm:
+  - LLM04:2026
+  agentic:
+  - ASI04:2026
+  cwe:
+  - CWE-829
+  - CWE-494
+evidencia_cumple: El agente revisa la configuración de MCP y las descripciones de herramientas.
+arreglo_tipico: Fija versiones, revisa descripciones y desactiva la auto-aprobación de herramientas.
+version_desde: 0.1.0

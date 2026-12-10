@@ -1,0 +1,23 @@
+id: BAL-WP-004
+titulo: Plugin y librerías sin vulnerabilidades publicadas
+frente: dependencias
+descripcion: Las versiones del plugin y sus librerías incluidas no tienen vulnerabilidades conocidas en
+  Wordfence Intelligence.
+stacks:
+- wordpress-plugin
+aplica_si:
+  stacks:
+  - wordpress-plugin
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-15.2.1
+  top10:
+  - A03:2025
+  cwe:
+  - CWE-1395
+evidencia_cumple: El agente consulta la API de Wordfence por versión.
+arreglo_tipico: Actualiza la librería o el código afectado.
+version_desde: 0.1.0

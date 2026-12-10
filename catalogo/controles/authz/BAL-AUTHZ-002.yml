@@ -1,0 +1,50 @@
+id: BAL-AUTHZ-002
+titulo: Acceso a objetos limitado al dueño o al tenant (IDOR/BOLA)
+frente: authz
+descripcion: Cada lectura, edición o borrado por id comprueba que el recurso pertenece al usuario o a
+  su tenant. Cambiar el id en la URL no debe dar acceso a datos ajenos.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-nitro-id-sin-filtro-dueno
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.2
+  - v5.0.0-8.4.1
+  top10:
+  - A01:2025
+  api:
+  - API1:2023
+  cwe:
+  - CWE-639
+  - CWE-863
+evidencia_cumple: 'El agente prueba con dos usuarios ficticios de tenants distintos: el segundo recibe
+  403/404 en cada recurso del primero.'
+arreglo_tipico: Filtra por dueño/tenant de la sesión en el where (and(eq(t.id, id), eq(t.tenantId, user.tenantId)))
+  y agrega RLS como segunda barrera.
+version_desde: 0.1.0

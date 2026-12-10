@@ -1,0 +1,22 @@
+id: BAL-EXPO-002
+titulo: Sin secretos embebidos en la app
+frente: movil
+descripcion: 'app.json/app.config.* (extra) y las EXPO_PUBLIC_ no contienen llaves de servidor: todo lo
+  que va en el binario se puede extraer.'
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- agente: nube-config
+severidad_base: alta
+mapeo:
+  masvs:
+  - MASVS-STORAGE-2
+  - MASVS-CRYPTO-2
+  cwe:
+  - CWE-798
+evidencia_cumple: El agente revisa extra y variables públicas y no encuentra llaves de servidor.
+arreglo_tipico: Pasa las operaciones con llaves de servidor a tu backend.
+version_desde: 0.1.0

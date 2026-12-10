@@ -1,0 +1,26 @@
+id: BAL-CI-005
+titulo: Sin ejecución de código no confiable en contextos privilegiados
+frente: ci
+descripcion: pull_request_target y workflow_run no hacen checkout ni ejecutan código del PR, y ningún
+  título, rama o cuerpo de issue entra a un `run:` por ${{ }}. Es la vía con la que se roban secretos
+  de CI y se publican paquetes maliciosos.
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- agente: cadena-suministro
+severidad_base: critica
+mapeo:
+  top10:
+  - A08:2025
+  - A03:2025
+  cwe:
+  - CWE-94
+  - CWE-78
+evidencia_cumple: El agente confirma que ningún workflow privilegiado ejecuta código del fork ni interpola
+  contexto de github.event en scripts.
+arreglo_tipico: 'Usa pull_request (sin secretos) para probar código ajeno; pasa los datos del evento por
+  env: y cítalos.'
+version_desde: 0.1.0

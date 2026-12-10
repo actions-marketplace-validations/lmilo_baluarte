@@ -1,0 +1,29 @@
+rules:
+  - id: bal-python-sql-dinamico
+    # Qué detecta: SQL armado con f-string, % o .format() o concatenación que se pasa a
+    # cursor.execute(), Model.objects.raw(), .extra(where=...), RawSQL() o text() de SQLAlchemy.
+    # Qué NO detecta: el SQL armado en una variable antes (q = f"..."; cursor.execute(q)): Bandit
+    # B608 cubre parte de ese caso y el agente sigue el resto.
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL armado como texto con datos: inyección SQL. Pasa los valores como parámetros
+      (cursor.execute("... where id = %s", [id])) o usa el ORM.
+    pattern-either:
+      - pattern: $C.execute(f"...", ...)
+      - pattern: $C.execute("..." % $X, ...)
+      - pattern: $C.execute("...".format(...), ...)
+      - pattern: $C.execute("..." + $X, ...)
+      - pattern: $M.objects.raw(f"...", ...)
+      - pattern: $M.objects.raw("..." % $X, ...)
+      - pattern: $M.objects.raw("...".format(...), ...)
+      - pattern: $Q.extra(..., where=[..., f"...", ...], ...)
+      - pattern: RawSQL(f"...", ...)
+      - pattern: text(f"...")
+      - pattern: text("..." % $X)
+      - pattern: text("...".format(...))
+    metadata:
+      baluarte-controles: [BAL-DJ-004]
+      baluarte-severidad: alta
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      confidence: HIGH

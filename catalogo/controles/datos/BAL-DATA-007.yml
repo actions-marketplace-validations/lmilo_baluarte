@@ -1,0 +1,28 @@
+id: BAL-DATA-007
+titulo: Tablas nuevas de Drizzle con RLS cuando el esquema usa RLS
+frente: datos
+descripcion: Si el proyecto ya protege tablas con pgPolicy o .enableRLS(), cada tabla nueva con datos
+  por usuario o tenant hace lo mismo.
+stacks:
+- drizzle
+aplica_si:
+  stacks:
+  - drizzle
+  superficies:
+  - politicas_rls_drizzle
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-drizzle-tabla-sin-rls
+- agente: postgres-rls
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-8.4.1
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-862
+evidencia_cumple: Ninguna tabla del esquema sin RLS, o cada excepción justificada por el agente.
+arreglo_tipico: Agrega .enableRLS() y sus pgPolicy a la tabla y genera la migración con drizzle-kit.
+version_desde: 0.1.0

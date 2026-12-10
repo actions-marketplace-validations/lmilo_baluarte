@@ -1,0 +1,46 @@
+id: BAL-AUTHZ-005
+titulo: Las respuestas no exponen campos de más
+frente: authz
+descripcion: 'Las APIs devuelven solo los campos que el rol necesita: nunca hashes de contraseña, tokens,
+  notas internas ni campos de otros roles.'
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-8.2.3
+  - v5.0.0-15.3.1
+  - v5.0.0-14.2.6
+  top10:
+  - A01:2025
+  api:
+  - API3:2023
+  cwe:
+  - CWE-213
+  - CWE-200
+evidencia_cumple: El agente revisa las respuestas de cada endpoint por rol y no encuentra campos sensibles.
+arreglo_tipico: Selecciona columnas explícitas en la consulta o mapea a un DTO por rol antes de responder.
+version_desde: 0.1.0

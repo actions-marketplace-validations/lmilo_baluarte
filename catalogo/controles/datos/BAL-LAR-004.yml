@@ -1,0 +1,24 @@
+id: BAL-LAR-004
+titulo: SQL crudo de Laravel con bindings
+frente: datos
+descripcion: DB::raw, whereRaw y similares usan bindings, nunca concatenación ni interpolación.
+stacks:
+- laravel
+aplica_si:
+  stacks:
+  - laravel
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-laravel-sql-raw-dinamico
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-1.2.4
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-89
+evidencia_cumple: La regla no marca SQL crudo dinámico.
+arreglo_tipico: Usa whereRaw("x = ?", [$v]) o el query builder.
+version_desde: 0.1.0

@@ -1,0 +1,22 @@
+id: BAL-CFG-002
+titulo: Servicios internos y bases de Render no abiertas a internet
+frente: nube
+descripcion: Las bases y Redis de Render limitan ipAllowList (no 0.0.0.0/0) y los servicios internos usan
+  pserv en vez de web.
+stacks:
+- render
+aplica_si:
+  stacks:
+  - render
+metodo:
+- cli: config-plataformas
+- agente: nube-config
+severidad_base: media
+mapeo:
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-668
+evidencia_cumple: ipAllowList acotado o vacío (solo red privada) en bases y Redis.
+arreglo_tipico: 'Deja ipAllowList: [] para acceso solo interno o lista las IPs necesarias.'
+version_desde: 0.1.0

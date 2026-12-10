@@ -1,0 +1,27 @@
+id: BAL-DJ-005
+titulo: Sin mark_safe ni |safe con datos del usuario
+frente: codigo
+descripcion: Las plantillas no marcan como seguro contenido que viene del usuario.
+stacks:
+- django
+- drf
+aplica_si:
+  stacks:
+  - django
+  - drf
+metodo:
+- herramienta: bandit
+  reglas:
+  - B308
+  - B703
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-1.2.1
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-79
+evidencia_cumple: bandit no reporta mark_safe sobre datos dinámicos.
+arreglo_tipico: Deja que Django escape o sanitiza con bleach/nh3 antes de mark_safe.
+version_desde: 0.1.0

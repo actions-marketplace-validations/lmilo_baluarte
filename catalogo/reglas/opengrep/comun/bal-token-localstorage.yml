@@ -1,0 +1,26 @@
+rules:
+  - id: bal-token-localstorage
+    # Qué detecta: tokens de sesión, JWT o refresh tokens guardados en localStorage/sessionStorage
+    # (clave con token, jwt, auth, session o refresh). Cualquier XSS los lee y se los lleva.
+    # Qué NO detecta: tokens guardados con wrappers (useStorage, pinia-persist, localforage) ni
+    # claves con nombres neutros; el agente revisa cómo persiste la sesión el frontend.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Token de sesión en almacenamiento del navegador, legible por cualquier script. Prefiere una
+      cookie HttpOnly + Secure + SameSite emitida por el servidor.
+    patterns:
+      - pattern-either:
+          - pattern: localStorage.setItem($K, $V)
+          - pattern: sessionStorage.setItem($K, $V)
+          - pattern: window.localStorage.setItem($K, $V)
+          - pattern: localStorage[$K] = $V
+          - pattern: localStorage.$K = $V
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i).*(token|jwt|auth|session|sesion|refresh|bearer|credential).*
+    metadata:
+      baluarte-controles: [BAL-SPA-001]
+      baluarte-severidad: media
+      cwe: ["CWE-922: Insecure Storage of Sensitive Information"]
+      confidence: HIGH

@@ -1,0 +1,25 @@
+id: BAL-IA-009
+titulo: Datos sensibles minimizados antes de enviarlos al proveedor
+frente: ia
+descripcion: Se envía al proveedor del modelo solo lo necesario, sin identificadores ni datos de salud
+  que no hagan falta, y con retención acordada; los logs de prompts se protegen.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-14.2.3
+  llm:
+  - LLM02:2026
+  cwe:
+  - CWE-359
+evidencia_cumple: El agente revisa qué datos salen al proveedor y la configuración de retención.
+arreglo_tipico: Seudonimiza antes de enviar y desactiva la retención o el entrenamiento con tus datos.
+version_desde: 0.1.0

@@ -1,0 +1,24 @@
+rules:
+  - id: bal-fastapi-cors-comodin-credenciales
+    # Qué detecta: CORSMiddleware (FastAPI/Starlette) con allow_origins=["*"] o
+    # allow_origin_regex=".*" junto con allow_credentials=True. Starlette, en ese caso, refleja el
+    # Origin de la petición cuando trae cookies: cualquier sitio lee respuestas autenticadas.
+    # Qué NO detecta: listas de orígenes leídas del entorno que en producción valen "*"; el chequeo
+    # de la app corriendo (BAL-APP-003) lo prueba con un Origin ajeno.
+    languages: [python]
+    severity: ERROR
+    message: >-
+      CORS con comodín y credenciales: Starlette reflejará cualquier origen. Lista los orígenes
+      permitidos de forma explícita.
+    pattern-either:
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_credentials=True, ..., allow_origins=["*"], ...)
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_origin_regex=".*", ..., allow_credentials=True, ...)
+      - pattern: $APP.add_middleware(CORSMiddleware, ..., allow_credentials=True, ..., allow_origin_regex=".*", ...)
+      - pattern: Middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)
+      - pattern: Middleware(CORSMiddleware, ..., allow_credentials=True, ..., allow_origins=["*"], ...)
+    metadata:
+      baluarte-controles: [BAL-FAPI-002]
+      baluarte-severidad: alta
+      cwe: ["CWE-942: Permissive Cross-domain Policy with Untrusted Domains"]
+      confidence: HIGH

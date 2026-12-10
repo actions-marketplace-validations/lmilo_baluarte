@@ -1,0 +1,31 @@
+rules:
+  - id: bal-laravel-sql-raw-dinamico
+    # Qué detecta: SQL crudo de Laravel (DB::raw, DB::select/statement/insert/update/delete,
+    # whereRaw, selectRaw, orderByRaw, havingRaw) con texto concatenado o string interpolado.
+    # No marca el uso con bindings (whereRaw('total > ?', [$x])).
+    # Qué NO detecta: el SQL armado en una variable antes de pasarlo.
+    languages: [php]
+    severity: ERROR
+    message: >-
+      SQL crudo armado con variables: inyección SQL. Usa bindings (?, :nombre) o el query builder.
+    patterns:
+      - pattern-either:
+          - pattern: DB::$M("..." . $X, ...)
+          - pattern: DB::$M($X . "...", ...)
+          - pattern: $Q->$M("..." . $X, ...)
+          - pattern: $Q->$M($X . "...", ...)
+          - patterns:
+              - pattern-either:
+                  - pattern: DB::$M($S, ...)
+                  - pattern: $Q->$M($S, ...)
+              - metavariable-regex:
+                  metavariable: $S
+                  regex: ^"[^"]*(\$\w|\{\$)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(raw|select|selectOne|statement|unprepared|insert|update|delete|whereRaw|orWhereRaw|selectRaw|orderByRaw|havingRaw|groupByRaw|fromRaw)$
+    metadata:
+      baluarte-controles: [BAL-LAR-004]
+      baluarte-severidad: alta
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      confidence: MEDIUM

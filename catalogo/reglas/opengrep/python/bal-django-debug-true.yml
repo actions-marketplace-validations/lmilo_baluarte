@@ -1,0 +1,26 @@
+rules:
+  - id: bal-django-debug-true
+    # Qué detecta: DEBUG = True fijo en un settings de Django, o DEBUG leído del entorno con True
+    # como valor por defecto. Con DEBUG activo, cualquier error muestra variables, settings y SQL.
+    # Excluye archivos de settings de desarrollo o pruebas (dev, local, test).
+    # Qué NO detecta: DEBUG activado por la plataforma (variable de entorno en Render/Railway);
+    # el chequeo de la app corriendo (BAL-APP-004) lo ve con una ruta inexistente.
+    languages: [python]
+    severity: ERROR
+    message: >-
+      DEBUG de Django activo o con True por defecto. Léelo del entorno con False por defecto.
+    paths:
+      exclude: ["*dev*", "*local*", "*test*", "**/tests/**"]
+    pattern-either:
+      - pattern: DEBUG = True
+      - pattern: DEBUG = os.environ.get($K, True)
+      - pattern: DEBUG = os.environ.get($K, "True")
+      - pattern: DEBUG = os.getenv($K, "True")
+      - pattern: DEBUG = os.getenv($K, True)
+      - pattern: DEBUG = env.bool($K, default=True)
+      - pattern: DEBUG = config($K, default=True, ...)
+    metadata:
+      baluarte-controles: [BAL-DJ-001]
+      baluarte-severidad: alta
+      cwe: ["CWE-489: Active Debug Code", "CWE-215: Insertion of Sensitive Information Into Debugging Code"]
+      confidence: HIGH

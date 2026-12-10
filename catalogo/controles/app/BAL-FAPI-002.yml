@@ -1,0 +1,24 @@
+id: BAL-FAPI-002
+titulo: CORS de FastAPI sin comodín con credenciales
+frente: app
+descripcion: CORSMiddleware no combina allow_origins=["*"] con allow_credentials=True.
+stacks:
+- fastapi
+aplica_si:
+  stacks:
+  - fastapi
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-fastapi-cors-comodin-credenciales
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-3.4.2
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-942
+evidencia_cumple: La regla no marca la configuración.
+arreglo_tipico: Lista los orígenes permitidos de forma explícita.
+version_desde: 0.1.0

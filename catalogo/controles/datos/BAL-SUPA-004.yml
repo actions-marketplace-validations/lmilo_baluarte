@@ -1,0 +1,26 @@
+id: BAL-SUPA-004
+titulo: Funciones RPC y Storage con permisos explícitos
+frente: datos
+descripcion: Las funciones del esquema expuesto que son SECURITY DEFINER fijan search_path y verifican
+  permisos; los buckets de Storage tienen políticas por dueño.
+stacks:
+- supabase
+aplica_si:
+  stacks:
+  - supabase
+metodo:
+- cli: pg-catalogo
+- agente: postgres-rls
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.2.2
+  - v5.0.0-8.2.2
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-426
+  - CWE-862
+evidencia_cumple: pg-catalogo no encuentra funciones expuestas sin search_path; el agente revisa storage.objects.
+arreglo_tipico: Fija search_path, revoca EXECUTE a anon cuando no aplique y agrega políticas a storage.objects.
+version_desde: 0.1.0

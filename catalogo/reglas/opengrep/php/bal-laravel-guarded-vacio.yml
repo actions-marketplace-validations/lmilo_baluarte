@@ -1,0 +1,17 @@
+rules:
+  - id: bal-laravel-guarded-vacio
+    # Qué detecta: un modelo Eloquent con `protected $guarded = [];`, que desactiva la protección de
+    # asignación masiva: Model::create($request->all()) acepta cualquier columna (is_admin, role_id).
+    # Qué NO detecta: Model::unguard() global ni $fillable que incluye columnas sensibles; el agente
+    # revisa los $fillable de los modelos con roles o dinero.
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Modelo sin protección de asignación masiva ($guarded vacío). Declara $fillable con los campos
+      que el usuario puede escribir y usa $request->validated().
+    pattern-regex: protected\s+(static\s+)?\$guarded\s*=\s*(\[\s*\]|array\(\s*\))\s*;
+    metadata:
+      baluarte-controles: [BAL-LAR-002]
+      baluarte-severidad: alta
+      cwe: ["CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"]
+      confidence: HIGH

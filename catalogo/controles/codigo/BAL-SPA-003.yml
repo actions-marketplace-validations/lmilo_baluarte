@@ -1,0 +1,28 @@
+id: BAL-SPA-003
+titulo: Mensajes entre ventanas con origen validado
+frente: codigo
+descripcion: Los listeners de postMessage validan event.origin y nunca se envían tokens con destino "*".
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-postmessage-sin-origen
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-3.5.5
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-346
+evidencia_cumple: La regla no marca listeners sin validación de origen.
+arreglo_tipico: Compara event.origin contra una lista fija y especifica el origen destino en postMessage.
+version_desde: 0.1.0

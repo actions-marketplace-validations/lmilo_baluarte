@@ -1,0 +1,31 @@
+rules:
+  - id: bal-postmessage-sin-origen
+    # Qué detecta: un listener de 'message' (window.addEventListener('message', ...) u onmessage)
+    # cuyo cuerpo nunca mira event.origin. Cualquier página que abra o enmarque la tuya puede
+    # mandarle mensajes. También marca postMessage(datos, '*') cuando lo que se envía parece un token.
+    # Qué NO detecta: validaciones del origen delegadas a otra función con el evento completo
+    # (esOrigenValido(e)); si es tu caso, es falso positivo. Tampoco Web Workers (ahí el origen no
+    # aplica): por eso solo mira window/self/globalThis.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      El listener de postMessage no valida event.origin. Compáralo contra una lista fija de orígenes
+      antes de usar event.data.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: window.addEventListener("message", $H, ...)
+              - pattern: globalThis.addEventListener("message", $H, ...)
+              - pattern: window.onmessage = $H
+          - pattern-not-regex: \.origin\b
+          - pattern-not-regex: (?i)\b(valid|verif|check|allow|permit)\w*Origin\w*\(
+      - patterns:
+          - pattern: $W.postMessage($MSG, "*")
+          - metavariable-regex:
+              metavariable: $MSG
+              regex: (?i).*(token|jwt|session|sesion|secret|password|auth).*
+    metadata:
+      baluarte-controles: [BAL-SPA-003]
+      baluarte-severidad: media
+      cwe: ["CWE-346: Origin Validation Error"]
+      confidence: MEDIUM

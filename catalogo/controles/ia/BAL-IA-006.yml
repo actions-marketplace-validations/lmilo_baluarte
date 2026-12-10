@@ -1,0 +1,23 @@
+id: BAL-IA-006
+titulo: Servidor MCP propio con autenticación y autorización por herramienta
+frente: ia
+descripcion: Un servidor MCP propio exige autenticación, autoriza cada herramienta según el usuario, valida
+  entradas y no reenvía el token del cliente a otros servicios.
+stacks:
+- mcp
+aplica_si:
+  stacks:
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  agentic:
+  - ASI03:2026
+  - ASI02:2026
+  cwe:
+  - CWE-862
+  - CWE-20
+evidencia_cumple: El agente llama herramientas sin credenciales y con otro usuario y falla.
+arreglo_tipico: Agrega OAuth o tokens por usuario, autoriza por herramienta y valida argumentos con esquema.
+version_desde: 0.1.0

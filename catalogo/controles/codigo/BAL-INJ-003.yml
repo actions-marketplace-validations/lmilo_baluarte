@@ -1,0 +1,43 @@
+id: BAL-INJ-003
+titulo: Rutas de archivo sin datos del usuario
+frente: codigo
+descripcion: readFile, sendStream, createReadStream y similares no reciben rutas armadas con parámetros
+  del usuario sin normalizar y confinar a un directorio base.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: modelo-amenazas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-5.3.2
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-22
+evidencia_cumple: El agente prueba ../ y rutas absolutas en cada endpoint que lee archivos y no salen
+  del directorio.
+arreglo_tipico: Usa ids en vez de nombres y, si no hay otra opción, path.resolve(base, x) y verifica que
+  empiece por base.
+version_desde: 0.1.0

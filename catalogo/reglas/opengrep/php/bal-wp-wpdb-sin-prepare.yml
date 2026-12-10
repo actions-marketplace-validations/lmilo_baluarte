@@ -1,0 +1,32 @@
+rules:
+  - id: bal-wp-wpdb-sin-prepare
+    # Qué detecta: $wpdb->query / get_results / get_row / get_var / get_col con SQL concatenado o
+    # con variables interpoladas, sin pasar por $wpdb->prepare().
+    # Qué NO detecta: el SQL armado en una variable antes, ni prepare() con %s dentro de comillas
+    # (doble escape); para eso PHPCS con WordPress.DB.PreparedSQL.
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Consulta de $wpdb armada con variables sin $wpdb->prepare(): inyección SQL. Usa
+      $wpdb->prepare() con %s / %d / %i.
+    patterns:
+      - pattern-either:
+          - pattern: $DB->$M("..." . $X, ...)
+          - pattern: $DB->$M($X . "...", ...)
+          - patterns:
+              - pattern: $DB->$M($S, ...)
+              - metavariable-regex:
+                  metavariable: $S
+                  regex: ^"[^"]*(\$\w|\{\$)
+      - pattern-not: $DB->$M($DB->prepare(...), ...)
+      - metavariable-regex:
+          metavariable: $DB
+          regex: ^\$wpdb$
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(query|get_results|get_row|get_var|get_col)$
+    metadata:
+      baluarte-controles: [BAL-WP-002]
+      baluarte-severidad: alta
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      confidence: HIGH

@@ -1,0 +1,28 @@
+id: BAL-DOCKER-001
+titulo: Dockerfile sin malas prácticas de seguridad
+frente: infra
+descripcion: hadolint y checkov no reportan imágenes sin tag, usuario root, sudo, ADD remoto ni instalaciones
+  sin fijar en los Dockerfile.
+stacks:
+- docker
+aplica_si:
+  stacks:
+  - docker
+metodo:
+- herramienta: hadolint
+  reglas:
+  - '*'
+- herramienta: checkov
+  reglas:
+  - '*'
+severidad_base: media
+mapeo:
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-250
+  - CWE-1104
+evidencia_cumple: hadolint (reglas de seguridad) y checkov sin hallazgos sobre los Dockerfile.
+arreglo_tipico: 'Aplica la corrección de cada regla: USER no root, imagen base fijada, COPY en vez de
+  ADD.'
+version_desde: 0.1.0

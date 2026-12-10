@@ -1,0 +1,27 @@
+id: BAL-SUPA-001
+titulo: Toda tabla expuesta por la API de Supabase con RLS y políticas
+frente: datos
+descripcion: Las tablas de los esquemas expuestos (public por defecto) tienen RLS y políticas. Sin RLS,
+  la anon key que está en el frontend lee y escribe toda la tabla.
+stacks:
+- supabase
+aplica_si:
+  stacks:
+  - supabase
+metodo:
+- cli: pg-catalogo
+- agente: postgres-rls
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-8.4.1
+  - v5.0.0-8.2.2
+  top10:
+  - A01:2025
+  api:
+  - API1:2023
+  cwe:
+  - CWE-862
+evidencia_cumple: pg-catalogo (y supabase advisors) no reporta tablas expuestas sin RLS.
+arreglo_tipico: Habilita RLS y crea políticas basadas en auth.uid() mediante una migración revisada.
+version_desde: 0.1.0

@@ -1,0 +1,25 @@
+id: BAL-NUBE-004
+titulo: TLS estricto en el borde
+frente: nube
+descripcion: En Cloudflare el modo SSL es Full (strict), Always Use HTTPS y HSTS están activos y el TLS
+  mínimo es 1.2.
+stacks:
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - cloudflare-workers
+metodo:
+- agente: nube-cuentas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-12.1.1
+  - v5.0.0-12.2.1
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-319
+  - CWE-295
+evidencia_cumple: El agente lee la configuración de la zona por API.
+arreglo_tipico: Cambia el modo a Full (strict) y fija TLS mínimo 1.2.
+version_desde: 0.1.0

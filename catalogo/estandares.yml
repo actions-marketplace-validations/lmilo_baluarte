@@ -1,0 +1,67 @@
+# Versión vigente de cada estándar mapeado en el catálogo. Fuente: investigacion/estandares-2026-12-10.md.
+# El catálogo guarda solo IDs; los textos de los estándares no se redistribuyen (CC BY-SA / licencia CIS).
+verificado: 2026-12-10
+estandares:
+  asvs:
+    nombre: OWASP Application Security Verification Standard
+    version: 5.0.0
+    publicado: 2025-05-30
+    formato_id: v5.0.0-<capítulo>.<sección>.<requisito>
+    fuente: https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release
+    datos: https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/docs_en
+    nota: IDs validados contra OWASP_Application_Security_Verification_Standard_5.0.0_en.flat.json (345 requisitos). Próxima prevista 5.0.1 (sin fecha).
+  top10:
+    nombre: OWASP Top 10
+    version: "2025"
+    publicado: 2025-12-24
+    formato_id: A<nn>:2025
+    fuente: https://top10.owasp.org/2025/0x00_2025-Introduction
+    nota: Fecha = commit que quita «RC» en github.com/OWASP/Top10; la fecha de publicación final no está confirmada en una página oficial.
+  api:
+    nombre: OWASP API Security Top 10
+    version: "2023"
+    formato_id: API<n>:2023
+    fuente: https://api-security.owasp.org/
+  llm:
+    nombre: OWASP Top 10 for LLM Applications
+    version: "2026"
+    publicado: 2026-08-04
+    formato_id: LLM<nn>:2026
+    fuente: https://github.com/GenAI-Security-Project/GenAI-LLM-Top10
+    nota: Numeración distinta de la 2025 (p. ej. Excessive Agency es LLM03, Unbounded Consumption LLM06, Improper Output Handling LLM10). Sin JSON oficial.
+  agentic:
+    nombre: OWASP Top 10 for Agentic Applications
+    version: "2026"
+    publicado: 2025-12-09
+    formato_id: ASI<nn>:2026
+    fuente: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  cwe:
+    nombre: MITRE CWE (y CWE Top 25)
+    version: Top 25 2025
+    publicado: 2025-12-15
+    formato_id: CWE-<n>
+    fuente: https://cwe.mitre.org/top25/
+    datos: https://cwe.mitre.org/data/csv/1000.csv.zip
+    nota: IDs validados contra la vista 1000 descargada el 2026-12-10 (sin entradas deprecadas; CWE-613 está deprecada → CWE-1463/1465). La Top 25 2026 podría salir en diciembre de 2026.
+  masvs:
+    nombre: OWASP Mobile Application Security Verification Standard
+    version: 2.1.0
+    publicado: 2024-01-18
+    formato_id: MASVS-<CATEGORÍA>-<n>
+    fuente: https://github.com/OWASP/owasp-masvs/releases
+    nota: IDs validados contra OWASP_MASVS.yaml del release v2.1.0. MASTG vigente 2.0.0 (2026-06-30).
+  cis_docker:
+    nombre: CIS Docker Benchmark
+    version: 1.9.0
+    fuente: https://www.cisecurity.org/benchmark/docker
+    nota: Sin mapear en 0.1.0. Fecha de publicación y numeración de recomendaciones no verificadas (el PDF exige registro y su licencia restringe redistribuir).
+  slsa:
+    nombre: SLSA
+    version: "1.2"
+    publicado: 2025-11-24
+    fuente: https://slsa.dev/spec/v1.2/
+    nota: Sin mapear en 0.1.0 (no tiene IDs por requisito comparables).
+  cvss:
+    nombre: CVSS
+    version: "4.0"
+    fuente: https://www.first.org/cvss/

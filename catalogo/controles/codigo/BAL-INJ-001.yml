@@ -1,0 +1,38 @@
+id: BAL-INJ-001
+titulo: Sin ejecución dinámica de código
+frente: codigo
+descripcion: No se ejecuta texto como código (eval, new Function, vm) con datos que puedan venir de usuarios,
+  de la BD o de un modelo de IA.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- cloudflare-workers
+- expo
+- drizzle
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - cloudflare-workers
+  - expo
+  - drizzle
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-eval-dinamico
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-1.3.2
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-95
+  - CWE-94
+evidencia_cumple: La regla no marca nada o cada caso usa solo literales.
+arreglo_tipico: Reemplaza por un parser de expresiones acotado o una tabla de funciones permitidas.
+version_desde: 0.1.0

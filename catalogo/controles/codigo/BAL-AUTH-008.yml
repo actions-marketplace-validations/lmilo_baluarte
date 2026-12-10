@@ -1,0 +1,36 @@
+id: BAL-AUTH-008
+titulo: Secretos comparados en tiempo constante
+frente: codigo
+descripcion: Firmas de webhook, API keys internas y tokens se comparan con timingSafeEqual, no con ===.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- cloudflare-workers
+- expo
+- drizzle
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - cloudflare-workers
+  - expo
+  - drizzle
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-comparacion-secreto-no-constante
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-11.2.4
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-208
+evidencia_cumple: La regla no marca comparaciones directas de secretos.
+arreglo_tipico: Usa crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b)) comprobando antes el largo.
+version_desde: 0.1.0

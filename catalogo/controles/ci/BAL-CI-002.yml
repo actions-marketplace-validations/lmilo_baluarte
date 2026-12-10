@@ -1,0 +1,24 @@
+id: BAL-CI-002
+titulo: Workflows sin errores de expresión ni de shell
+frente: ci
+descripcion: actionlint no reporta expresiones mal formadas, uso de contextos no confiables en scripts
+  ni problemas de shellcheck que puedan romper el control de flujo del job.
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- herramienta: actionlint
+  reglas:
+  - '*'
+severidad_base: media
+mapeo:
+  top10:
+  - A08:2025
+  cwe:
+  - CWE-78
+  - CWE-94
+evidencia_cumple: actionlint sin hallazgos de tipo expression, shellcheck, permissions o credentials.
+arreglo_tipico: 'Corrige la expresión o pasa el valor por env: y cítalo en el script ("$VAR").'
+version_desde: 0.1.0

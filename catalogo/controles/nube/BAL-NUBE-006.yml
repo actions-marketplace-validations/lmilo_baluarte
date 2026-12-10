@@ -1,0 +1,20 @@
+id: BAL-NUBE-006
+titulo: Respaldos y recuperación de la base probados
+frente: nube
+descripcion: La base tiene respaldos automáticos o PITR con retención suficiente y alguien probó restaurar.
+stacks:
+- postgres
+- supabase
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+metodo:
+- agente: nube-cuentas
+severidad_base: media
+mapeo:
+  top10:
+  - A06:2025
+evidencia_cumple: El agente confirma la retención configurada y la fecha de la última prueba de restauración.
+arreglo_tipico: Activa PITR o respaldos diarios y documenta una restauración de prueba.
+version_desde: 0.1.0

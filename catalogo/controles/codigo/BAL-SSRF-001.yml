@@ -1,0 +1,50 @@
+id: BAL-SSRF-001
+titulo: Peticiones salientes sin URL controlada por el usuario
+frente: codigo
+descripcion: Si el servidor descarga una URL que manda el usuario (vista previa, importar, webhook), la
+  valida contra una lista blanca, bloquea IPs internas y de metadatos y no sigue redirecciones.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-nitro-fetch-url-usuario
+- agente: modelo-amenazas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-1.3.6
+  - v5.0.0-15.3.2
+  - v5.0.0-13.2.5
+  top10:
+  - A01:2025
+  api:
+  - API7:2023
+  cwe:
+  - CWE-918
+evidencia_cumple: La regla no marca nada y el agente prueba con http://127.0.0.1 y 169.254.169.254 sin
+  éxito.
+arreglo_tipico: 'Valida protocolo y host contra una lista blanca, resuelve el DNS y rechaza rangos privados,
+  y usa redirect: "manual".'
+version_desde: 0.1.0

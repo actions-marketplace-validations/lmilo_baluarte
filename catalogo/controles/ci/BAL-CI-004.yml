@@ -1,0 +1,23 @@
+id: BAL-CI-004
+titulo: GITHUB_TOKEN con permisos mínimos
+frente: ci
+descripcion: 'Cada workflow declara `permissions:` explícito (por defecto contents: read) y solo eleva
+  por job lo que necesita. Un paso comprometido hereda lo que tenga el token.'
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  top10:
+  - A08:2025
+  cwe:
+  - CWE-250
+evidencia_cumple: permissions declarado a nivel de workflow o job en todos los workflows; ninguno con
+  write-all.
+arreglo_tipico: 'Agrega `permissions: { contents: read }` arriba y otorga escrituras solo en el job que
+  publica.'
+version_desde: 0.1.0

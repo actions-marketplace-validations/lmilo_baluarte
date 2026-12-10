@@ -1,0 +1,20 @@
+id: BAL-NUBE-007
+titulo: Repositorio protegido en GitHub
+frente: nube
+descripcion: La rama principal exige PR y checks, y están activos secret scanning con push protection
+  y las alertas de Dependabot.
+stacks:
+- git
+aplica_si:
+  stacks:
+  - git
+metodo:
+- agente: nube-cuentas
+severidad_base: media
+mapeo:
+  top10:
+  - A03:2025
+  - A08:2025
+evidencia_cumple: El agente lee la configuración del repo por API.
+arreglo_tipico: Crea un ruleset para la rama principal y activa secret scanning y Dependabot alerts.
+version_desde: 0.1.0

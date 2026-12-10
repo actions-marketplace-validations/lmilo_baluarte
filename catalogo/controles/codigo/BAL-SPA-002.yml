@@ -1,0 +1,26 @@
+id: BAL-SPA-002
+titulo: Datos de sesión limpiados al cerrar sesión
+frente: codigo
+descripcion: Al cerrar sesión se borra lo que el frontend guardó del usuario (stores, caché, storage).
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+metodo:
+- agente: authz-idor
+severidad_base: baja
+mapeo:
+  asvs:
+  - v5.0.0-14.3.1
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-1465
+evidencia_cumple: El agente cierra sesión y revisa el almacenamiento del navegador.
+arreglo_tipico: Limpia stores y storage en el logout; considera Clear-Site-Data.
+version_desde: 0.1.0

@@ -1,0 +1,25 @@
+id: BAL-CFG-003
+titulo: Cabeceras de seguridad declaradas en netlify.toml
+frente: nube
+descripcion: El sitio en Netlify declara en [[headers]] CSP, X-Content-Type-Options y frame-ancestors
+  para todas las rutas.
+stacks:
+- netlify
+aplica_si:
+  stacks:
+  - netlify
+metodo:
+- cli: config-plataformas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-3.4.3
+  - v5.0.0-3.4.4
+  - v5.0.0-3.4.6
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-693
+evidencia_cumple: Bloque [[headers]] con for = "/*" y las cabeceras mínimas.
+arreglo_tipico: Agrega [[headers]] for = "/*" con las cabeceras; valídalas con BAL-APP-001.
+version_desde: 0.1.0

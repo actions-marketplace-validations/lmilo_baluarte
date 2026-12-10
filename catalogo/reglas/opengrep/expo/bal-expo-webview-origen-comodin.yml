@@ -1,0 +1,20 @@
+rules:
+  - id: bal-expo-webview-origen-comodin
+    # Qué detecta: un WebView de react-native-webview con originWhitelist={['*']} y un puente hacia
+    # código nativo (onMessage o injectedJavaScript): cualquier página a la que navegue el WebView
+    # puede llamar al puente.
+    # Qué NO detecta: el contenido cargado (uri del usuario), ni mixedContentMode/allowFileAccess;
+    # el agente revisa la configuración completa del WebView.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      WebView que acepta cualquier origen y expone un puente nativo. Limita originWhitelist a tus
+      dominios y valida event.nativeEvent.url en onMessage.
+    pattern-either:
+      - pattern: "<WebView ... originWhitelist={['*']} ... onMessage={$H} ... />"
+      - pattern: "<WebView ... originWhitelist={['*']} ... injectedJavaScript={$J} ... />"
+    metadata:
+      baluarte-controles: [BAL-EXPO-004]
+      baluarte-severidad: media
+      cwe: ["CWE-346: Origin Validation Error", "CWE-749: Exposed Dangerous Method or Function"]
+      confidence: MEDIUM

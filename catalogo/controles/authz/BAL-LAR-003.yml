@@ -1,0 +1,27 @@
+id: BAL-LAR-003
+titulo: Policies y middleware de autenticación en Laravel
+frente: authz
+descripcion: Las rutas privadas usan middleware auth y los controladores llaman authorize() o Gate con
+  Policies por modelo.
+stacks:
+- laravel
+aplica_si:
+  stacks:
+  - laravel
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.1
+  - v5.0.0-8.2.2
+  top10:
+  - A01:2025
+  api:
+  - API1:2023
+  cwe:
+  - CWE-862
+  - CWE-639
+evidencia_cumple: El agente mapea rutas y Policies y prueba IDOR con dos usuarios.
+arreglo_tipico: Agrega Policies por modelo y $this->authorize() en cada acción.
+version_desde: 0.1.0

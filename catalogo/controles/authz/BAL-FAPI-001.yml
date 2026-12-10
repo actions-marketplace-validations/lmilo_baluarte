@@ -1,0 +1,25 @@
+id: BAL-FAPI-001
+titulo: Cada ruta de FastAPI con dependencia de autenticación
+frente: authz
+descripcion: Las rutas privadas declaran Depends(usuario_actual) (en la ruta o en el router) y las públicas
+  están listadas.
+stacks:
+- fastapi
+aplica_si:
+  stacks:
+  - fastapi
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.1
+  top10:
+  - A01:2025
+  api:
+  - API5:2023
+  cwe:
+  - CWE-862
+evidencia_cumple: El agente mapea rutas y dependencias y prueba sin token.
+arreglo_tipico: Agrega dependencies=[Depends(...)] al APIRouter de las rutas privadas.
+version_desde: 0.1.0

@@ -1,0 +1,23 @@
+id: BAL-CFG-001
+titulo: render.yaml sin secretos literales
+frente: nube
+descripcion: 'Las variables sensibles de render.yaml usan sync: false, fromDatabase, fromService o envVarGroups,
+  nunca value: con el secreto escrito.'
+stacks:
+- render
+aplica_si:
+  stacks:
+  - render
+metodo:
+- cli: config-plataformas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-798
+evidencia_cumple: Ninguna envVar con nombre de secreto tiene value literal.
+arreglo_tipico: 'Cambia `value:` por `sync: false` y carga el valor en el panel de Render.'
+version_desde: 0.1.0

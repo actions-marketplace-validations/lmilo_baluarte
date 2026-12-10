@@ -1,0 +1,45 @@
+id: BAL-AUTHZ-003
+titulo: Funciones administrativas restringidas por rol en el servidor
+frente: authz
+descripcion: Endpoints de administración, cambio de roles, exportes e invitaciones verifican el rol en
+  el servidor. Un usuario común que conoce la ruta no debe poder llamarla.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.1
+  - v5.0.0-8.4.2
+  top10:
+  - A01:2025
+  api:
+  - API5:2023
+  cwe:
+  - CWE-285
+  - CWE-863
+evidencia_cumple: El agente llama cada endpoint administrativo con un usuario sin rol y recibe 403.
+arreglo_tipico: Centraliza el chequeo (requireRole(event, "admin")) y úsalo en cada handler administrativo.
+version_desde: 0.1.0

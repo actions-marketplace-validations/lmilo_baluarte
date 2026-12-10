@@ -1,0 +1,51 @@
+id: BAL-APP-004
+titulo: Errores sin stack ni detalles internos
+frente: app
+descripcion: Una ruta inexistente o un error forzado devuelven un mensaje genérico, sin stack, rutas de
+  archivo, SQL ni versiones.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+- herramienta: opengrep
+  reglas:
+  - bal-nitro-error-stack
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-16.5.1
+  - v5.0.0-13.4.2
+  top10:
+  - A10:2025
+  - A02:2025
+  api:
+  - API8:2023
+  cwe:
+  - CWE-209
+  - CWE-489
+evidencia_cumple: app-pasivo provoca 404 y 400 y no ve stacks ni nombres de tablas; las reglas de código
+  no marcan.
+arreglo_tipico: Registra el detalle en el servidor con un id de correlación y devuelve solo ese id al
+  cliente.
+version_desde: 0.1.0

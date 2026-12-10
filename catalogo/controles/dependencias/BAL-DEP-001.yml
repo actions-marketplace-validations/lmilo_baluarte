@@ -1,0 +1,27 @@
+id: BAL-DEP-001
+titulo: Dependencias sin vulnerabilidades conocidas sin atender
+frente: dependencias
+descripcion: Ninguna dependencia directa o transitiva del lockfile tiene una vulnerabilidad publicada
+  sin corregir o sin justificar. Se prioriza lo que está en CISA KEV o tiene EPSS alto.
+stacks: []
+aplica_si:
+  siempre: true
+metodo:
+- herramienta: osv-scanner
+  reglas:
+  - '*'
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-15.2.1
+  top10:
+  - A03:2025
+  cwe:
+  - CWE-1395
+  masvs:
+  - MASVS-CODE-3
+evidencia_cumple: osv-scanner sin hallazgos, o cada hallazgo con versión corregida o justificación de
+  no alcanzabilidad.
+arreglo_tipico: Actualiza a la versión corregida (o usa overrides/resolutions para la transitiva) y vuelve
+  a generar el lockfile.
+version_desde: 0.1.0

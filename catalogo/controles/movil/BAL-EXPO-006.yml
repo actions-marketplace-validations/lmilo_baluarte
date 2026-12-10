@@ -1,0 +1,21 @@
+id: BAL-EXPO-006
+titulo: Biometría ligada a material criptográfico
+frente: movil
+descripcion: El desbloqueo biométrico libera un secreto guardado con requireAuthentication en SecureStore,
+  no solo un booleano de expo-local-authentication que se puede saltar.
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  masvs:
+  - MASVS-AUTH-2
+  cwe:
+  - CWE-603
+evidencia_cumple: El agente revisa el flujo de desbloqueo.
+arreglo_tipico: 'Guarda el token con SecureStore y requireAuthentication: true.'
+version_desde: 0.1.0

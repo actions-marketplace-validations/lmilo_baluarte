@@ -1,0 +1,47 @@
+id: BAL-AUTHZ-004
+titulo: Aislamiento entre tenants en listados, búsquedas y exportes
+frente: authz
+descripcion: 'No solo el acceso por id: listados, búsquedas, conteos, reportes y exportes filtran por
+  el tenant de la sesión, nunca por un tenantId que mande el cliente.'
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+- agente: postgres-rls
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-8.4.1
+  - v5.0.0-8.2.2
+  top10:
+  - A01:2025
+  api:
+  - API1:2023
+  cwe:
+  - CWE-639
+  - CWE-566
+evidencia_cumple: El agente compara listados y exportes de dos tenants ficticios y no ve cruces.
+arreglo_tipico: Toma el tenant siempre de la sesión y aplícalo en una capa común (helper de consultas
+  o RLS).
+version_desde: 0.1.0

@@ -1,0 +1,25 @@
+id: BAL-EXPO-004
+titulo: WebViews restringidos a orígenes propios
+frente: movil
+descripcion: Los WebView con puente nativo limitan originWhitelist a tus dominios y validan el origen
+  de cada mensaje.
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-expo-webview-origen-comodin
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  masvs:
+  - MASVS-PLATFORM-2
+  cwe:
+  - CWE-346
+  - CWE-749
+evidencia_cumple: La regla no marca WebViews con comodín y puente.
+arreglo_tipico: Limita originWhitelist y valida nativeEvent.url en onMessage.
+version_desde: 0.1.0

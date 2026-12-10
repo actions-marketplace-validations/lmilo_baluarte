@@ -1,0 +1,25 @@
+id: BAL-CI-003
+titulo: Acciones de terceros fijadas por SHA completo
+frente: ci
+descripcion: 'Cada `uses:` de una acción ajena apunta a un SHA de 40 caracteres. Los tags se pueden mover:
+  así se comprometieron tj-actions/changed-files (2025) y trivy-action (2026).'
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- agente: cadena-suministro
+severidad_base: alta
+mapeo:
+  top10:
+  - A03:2025
+  - A08:2025
+  cwe:
+  - CWE-829
+  - CWE-494
+evidencia_cumple: 'Ningún uses: de terceros con tag o rama; el agente lo confirma con la regla unpinned-uses
+  de zizmor.'
+arreglo_tipico: 'Reemplaza `@v4` por `@<sha> # v4` (pinact o la regla de zizmor lo hacen solos) y deja
+  que Dependabot actualice los SHA.'
+version_desde: 0.1.0

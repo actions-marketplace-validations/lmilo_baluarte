@@ -1,0 +1,46 @@
+id: BAL-AUTH-001
+titulo: Contraseñas guardadas con una función lenta
+frente: codigo
+descripcion: Las contraseñas se guardan con argon2id, scrypt o bcrypt con costo adecuado. Un hash rápido
+  (md5, sha*) se rompe por fuerza bruta en horas si se filtra la tabla.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-hash-contrasena-debil
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-11.4.2
+  top10:
+  - A04:2025
+  - A07:2025
+  cwe:
+  - CWE-916
+evidencia_cumple: Ningún hash rápido sobre contraseñas; el agente confirma el algoritmo y sus parámetros.
+arreglo_tipico: Usa hashPassword/verifyPassword de nuxt-auth-utils (scrypt) o argon2id; migra rehaciendo
+  el hash en el siguiente login.
+version_desde: 0.1.0

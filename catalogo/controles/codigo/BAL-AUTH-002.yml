@@ -1,0 +1,45 @@
+id: BAL-AUTH-002
+titulo: Límite de intentos en login, registro, recuperación y códigos
+frente: codigo
+descripcion: Login, recuperación de contraseña, verificación de OTP y registro limitan intentos por cuenta
+  y por IP, para frenar fuerza bruta y relleno de credenciales.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-6.3.1
+  - v5.0.0-6.6.3
+  top10:
+  - A07:2025
+  api:
+  - API2:2023
+  - API4:2023
+  cwe:
+  - CWE-307
+evidencia_cumple: El agente repite intentos fallidos en local y recibe 429 o bloqueo temporal.
+arreglo_tipico: Agrega rate limiting en esas rutas (por IP y por cuenta) con respuesta 429 y backoff.
+version_desde: 0.1.0

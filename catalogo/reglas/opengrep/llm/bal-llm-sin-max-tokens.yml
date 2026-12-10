@@ -1,0 +1,27 @@
+rules:
+  - id: bal-llm-sin-max-tokens
+    # Qué detecta: llamadas a chat.completions.create / responses.create de OpenAI (o compatibles:
+    # Groq, OpenRouter, Ollama vía SDK de OpenAI) sin max_tokens / max_completion_tokens /
+    # max_output_tokens. Sin tope, una entrada maliciosa o un bucle de agente consume cuota sin
+    # límite. Anthropic exige max_tokens, por eso no se marca.
+    # Qué NO detecta: límites por usuario o por día, timeouts ni presupuesto por conversación
+    # (lo revisa el agente ia-agentes, BAL-IA-007). El objeto de opciones armado aparte no se ve.
+    languages: [typescript, javascript]
+    severity: INFO
+    message: >-
+      Llamada al modelo sin tope de tokens de salida. Fija max_tokens (o max_completion_tokens /
+      max_output_tokens) y límites por usuario.
+    patterns:
+      - pattern-either:
+          - pattern: "$C.chat.completions.create({...})"
+          - pattern: "$C.responses.create({...})"
+      - pattern-not: "$C.chat.completions.create({..., max_tokens: $M, ...})"
+      - pattern-not: "$C.chat.completions.create({..., max_completion_tokens: $M, ...})"
+      - pattern-not: "$C.responses.create({..., max_output_tokens: $M, ...})"
+      - pattern-not: "$C.$X.create({..., ...$OPTS, ...})"
+      - pattern-not: "$C.chat.completions.create({..., ...$OPTS, ...})"
+    metadata:
+      baluarte-controles: [BAL-IA-007]
+      baluarte-severidad: baja
+      cwe: ["CWE-770: Allocation of Resources Without Limits or Throttling"]
+      confidence: HIGH

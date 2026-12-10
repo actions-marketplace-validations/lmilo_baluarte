@@ -1,0 +1,44 @@
+id: BAL-BIZ-001
+titulo: Los flujos con estados respetan el orden
+frente: codigo
+descripcion: Un proceso por etapas (radicar, revisar, aprobar, pagar) no deja saltar pasos, volver atrás
+  ni reabrir estados finales llamando directo a la API.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-2.3.1
+  top10:
+  - A06:2025
+  api:
+  - API6:2023
+  cwe:
+  - CWE-841
+evidencia_cumple: El agente intenta cada transición fuera de orden y el servidor la rechaza.
+arreglo_tipico: Modela las transiciones permitidas en el servidor y valida estado actual y rol antes de
+  cambiarlo.
+version_desde: 0.1.0

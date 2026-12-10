@@ -1,0 +1,42 @@
+id: BAL-AUTH-010
+titulo: Cambios de credenciales exigen la credencial actual
+frente: codigo
+descripcion: Cambiar contraseña, correo o segundo factor pide la contraseña actual o reautenticación,
+  así una sesión robada no basta para quedarse con la cuenta.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-6.2.3
+  - v5.0.0-7.5.1
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-620
+evidencia_cumple: El agente intenta el cambio sin la contraseña actual y falla.
+arreglo_tipico: Pide la contraseña actual en el formulario y verifícala en el servidor antes del cambio.
+version_desde: 0.1.0

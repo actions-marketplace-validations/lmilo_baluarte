@@ -1,0 +1,19 @@
+id: BAL-EXPO-007
+titulo: Actualizaciones OTA firmadas
+frente: movil
+descripcion: expo-updates usa firma de código y canales controlados para que nadie publique una actualización
+  ajena.
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  cwe:
+  - CWE-494
+evidencia_cumple: El agente revisa codeSigningCertificate y la configuración de canales.
+arreglo_tipico: Activa code signing en expo-updates y restringe quién publica.
+version_desde: 0.1.0

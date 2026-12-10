@@ -1,0 +1,31 @@
+rules:
+  - id: bal-sql-string-dinamico
+    # Qué detecta: SQL armado como texto (template con ${...} o concatenación) que se pasa a
+    # db.execute() de Drizzle, client.query()/pool.query() de node-postgres, sql.unsafe() de
+    # postgres.js o $queryRawUnsafe/$executeRawUnsafe de Prisma. Ninguno de esos parametriza un string.
+    # No marca sql`...${valor}` (tagged template parametrizado) ni query('... $1', [valor]).
+    # Qué NO detecta: el texto armado en otra función o variable intermedia (const q = 'x' + id;
+    # pool.query(q)); el agente sigue esos casos.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      SQL armado como texto con datos interpolados: inyección SQL. Usa parámetros
+      (query('... where id = $1', [id]) o sql`... ${id}` de Drizzle/postgres.js).
+    pattern-either:
+      - pattern: $DB.execute(`...${$X}...`)
+      - pattern: $DB.execute("..." + $X)
+      - pattern: $DB.execute($X + "...")
+      - pattern: $C.query(`...${$X}...`, ...)
+      - pattern: $C.query("..." + $X, ...)
+      - pattern: $C.query($X + "...", ...)
+      - pattern: $S.unsafe(`...${$X}...`, ...)
+      - pattern: $S.unsafe("..." + $X, ...)
+      - pattern: $P.$queryRawUnsafe(`...${$X}...`, ...)
+      - pattern: $P.$executeRawUnsafe(`...${$X}...`, ...)
+      - pattern: $P.$queryRawUnsafe("..." + $X, ...)
+      - pattern: $P.$executeRawUnsafe("..." + $X, ...)
+    metadata:
+      baluarte-controles: [BAL-DATA-006]
+      baluarte-severidad: alta
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      confidence: HIGH

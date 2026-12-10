@@ -1,0 +1,31 @@
+id: BAL-DATA-004
+titulo: Funciones SECURITY DEFINER con search_path fijo
+frente: datos
+descripcion: Cada función SECURITY DEFINER fija search_path (p. ej. SET search_path = pg_catalog, public)
+  y valida permisos dentro. Sin eso, quien cree un objeto con el mismo nombre corre código con los privilegios
+  del dueño.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- cli: pg-catalogo
+- agente: postgres-rls
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.2.2
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-426
+  - CWE-250
+evidencia_cumple: 'pg-catalogo lista funciones prosecdef: todas con proconfig que fija search_path.'
+arreglo_tipico: ALTER FUNCTION ... SET search_path = pg_catalog, public; y revisa quién puede ejecutarla
+  (REVOKE EXECUTE ... FROM PUBLIC).
+version_desde: 0.1.0

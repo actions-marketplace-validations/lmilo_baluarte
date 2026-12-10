@@ -1,0 +1,33 @@
+rules:
+  - id: bal-nitro-readbody-a-drizzle
+    # Qué detecta: el cuerpo de la petición (readBody / readValidatedBody sin esquema estricto) que
+    # entra entero, o esparcido con `...body`, a un insert/update de Drizzle. Es asignación masiva:
+    # el cliente puede fijar ownerId, tenantId, rol, estado o cualquier otra columna.
+    # Qué NO detecta: el cuerpo que pasa por otra variable o función antes del insert
+    # (const datos = normalizar(body)), ni `Object.assign(fila, body)`. Tampoco sabe si el esquema
+    # de readValidatedBody descarta campos desconocidos: con zod `.object()` (strip por defecto)
+    # usa readValidatedBody y la regla no lo marca; con `.passthrough()` revísalo a mano.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      El cuerpo de la petición entra entero a un insert/update de Drizzle (asignación masiva).
+      Valida con un esquema y pasa solo los campos permitidos; fija dueño y tenant desde la sesión.
+    pattern-either:
+      - patterns:
+          - pattern-inside: |
+              $B = await readBody($E)
+              ...
+          - pattern-either:
+              - pattern: $DB.insert($T).values($B)
+              - pattern: $DB.insert($T).values({..., ...$B, ...})
+              - pattern: $DB.update($T).set($B)
+              - pattern: $DB.update($T).set({..., ...$B, ...})
+      - pattern: $DB.insert($T).values(await readBody($E))
+      - pattern: $DB.update($T).set(await readBody($E))
+      - pattern: $DB.insert($T).values({..., ...(await readBody($E)), ...})
+      - pattern: $DB.update($T).set({..., ...(await readBody($E)), ...})
+    metadata:
+      baluarte-controles: [BAL-AUTHZ-006]
+      baluarte-severidad: alta
+      cwe: ["CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"]
+      confidence: HIGH

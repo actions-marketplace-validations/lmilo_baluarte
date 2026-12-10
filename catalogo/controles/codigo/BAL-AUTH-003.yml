@@ -1,0 +1,45 @@
+id: BAL-AUTH-003
+titulo: Sesiones con expiración y cierre efectivo
+frente: codigo
+descripcion: 'La sesión vence por inactividad y por tiempo absoluto, y el logout la invalida en el servidor:
+  la cookie vieja ya no sirve.'
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-7.3.1
+  - v5.0.0-7.3.2
+  - v5.0.0-7.4.1
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-1463
+  - CWE-1465
+evidencia_cumple: El agente reutiliza una cookie después del logout y recibe 401; la configuración fija
+  maxAge.
+arreglo_tipico: Fija maxAge de la sesión y guarda una versión de sesión en el servidor para poder revocarla.
+version_desde: 0.1.0

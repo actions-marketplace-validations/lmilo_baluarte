@@ -1,0 +1,785 @@
+{#- Reporte HTML de baluarte. Autónomo: sin peticiones de red. Tokens: _branding/TOKENS.md -#}
+{%- macro escalera(sev) -%}
+{%- set n = {'critica': 4, 'alta': 3, 'media': 2, 'baja': 1, 'info': 0}[sev] -%}
+<svg class="ico ladder" viewBox="0 0 14 12" aria-hidden="true" focusable="false">
+{%- for i in range(4) %}<rect x="{{ '%.1f' | format(i * 3.6 + 0.5) }}" y="{{ '%.1f' | format(8.5 - i * 2.5) }}" width="2.4" height="{{ '%.1f' | format(3 + i * 2.5) }}" class="{{ 'on' if i < n else ('dot' if sev == 'info' else 'off') }}"/>{% endfor -%}
+</svg>
+{%- endmacro -%}
+{%- macro sev_badge(sev) -%}
+<span class="sev sev-{{ sev }}">{{ escalera(sev) }}<span>{{ sev_txt[sev] }}</span></span>
+{%- endmacro -%}
+{%- macro res_icon(res) -%}
+<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#i-{{ res }}"/></svg>
+{%- endmacro -%}
+{%- macro res_badge(res) -%}
+<span class="res res-{{ res }}">{{ res_icon(res) }}<span>{{ res_txt[res] }}</span></span>
+{%- endmacro -%}
+{%- macro estado(x) -%}
+{% if x.confirmado %}<span class="est est-conf">{{ t.confirmed }}</span>{% else %}<span class="est est-sosp">{{ t.suspect }}<span class="est-sub"> · {{ t.not_reproduced }}</span></span>{% endif %}
+{%- endmacro -%}
+{%- macro barra(n, total, cls='') -%}
+<span class="bar {{ cls }}" aria-hidden="true">
+{%- for r in ['cumple', 'falla', 'no_verificado'] + (['no_aplica'] if cls == 'bar-full' else []) %}{% if n[r] %}<span class="seg seg-{{ r }}" style="flex-grow: {{ n[r] }}"></span>{% endif %}{% endfor -%}
+</span>
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="baluarte {{ version }}">
+<title>{{ t.doc }} · {{ d.proyecto }} · baluarte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M1.5 31V39.5H46.5V31' fill='none' stroke='%231C1B18' stroke-width='3'/%3E%3Cpath d='M11 41V30L24 10L37 30V41Z' fill='%231C1B18'/%3E%3C/svg%3E">
+<style>
+{% if fuente %}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url(data:font/woff2;base64,{{ fuente }}) format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}
+{% endif %}
+:root {
+  --paper: #FAF8F3; --paper-2: #F2EFE7; --ink: #1C1B18; --ink-2: #55514A; --ink-3: #66625A;
+  --rule: #D8D3C7;
+  --sev-critica: #A01B1B; --sev-alta: #A8430C; --sev-media: #80600A; --sev-baja: #2A5B8A; --sev-info: #5C5850;
+  --tint-critica: #F1E2DD; --tint-alta: #F2E6DC; --tint-media: #EEE9DC; --tint-baja: #E5E8E9; --tint-info: #EAE8E3;
+  --res-cumple: #2B6A3C; --res-falla: #A01B1B; --res-no_verificado: #7E2F78; --res-no_aplica: #66625A;
+  --tint-cumple: #E5EAE1; --tint-falla: #F1E2DD; --tint-no_verificado: #EEE4E7; --tint-no_aplica: #ECEAE4;
+  --diff-add: #DADFD2; --diff-del: #E8D6CF;
+  --serif: 'Source Serif 4', 'Source Serif Pro', Charter, 'Bitstream Charter', 'Iowan Old Style', Georgia, serif;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-xs: 0.8125rem; --fs-sm: 0.90625rem; --fs-base: 1.0625rem; --fs-md: 1.3125rem; --fs-lg: 1.75rem; --fs-xl: 3.25rem;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --hatch: repeating-linear-gradient(135deg, var(--res-no_verificado) 0 1.5px, transparent 1.5px 5px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--s5); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 var(--fs-base)/1.55 var(--serif); font-synthesis: none;
+  font-variant-numeric: lining-nums; text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ink); color: var(--paper); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: var(--ink-3); }
+a:hover { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 1px; }
+code, kbd, pre, .mono { font-family: var(--mono); font-size: 0.86em; }
+h1, h2, h3, h4 { font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0 0 var(--s3); }
+.prose { max-width: 68ch; }
+@media screen { [hidden] { display: none !important; } }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: var(--s4); top: -100px; background: var(--ink); color: var(--paper); padding: var(--s2) var(--s4); z-index: 10; }
+.skip:focus { top: var(--s4); }
+.ico { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; }
+
+/* --------------------------------------------------------------- retícula */
+.page { max-width: 1280px; margin: 0 auto; padding: var(--s6) var(--s7) var(--s8); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+.toc { min-width: 0; }
+@media (min-width: 1100px) {
+  .layout { grid-template-columns: 220px minmax(0, 1fr); gap: var(--s8); }
+}
+main { min-width: 0; }
+
+/* --------------------------------------------------------------- cabecera */
+.letterhead { display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding-bottom: var(--s3); border-bottom: 2px solid var(--ink); }
+.brand { display: flex; align-items: center; gap: var(--s2); font-weight: 600; font-size: var(--fs-md); letter-spacing: -0.01em; }
+.brand svg { width: 28px; height: 28px; }
+.brand .doc { font-weight: 400; color: var(--ink-2); font-size: var(--fs-base); }
+.brand .doc::before { content: ''; display: inline-block; width: 1px; height: 1em; background: var(--rule); margin: 0 var(--s3); vertical-align: -0.15em; }
+.btn { font: 500 var(--fs-sm)/1 var(--serif); color: var(--ink); background: transparent; border: 1px solid var(--ink-3);
+  border-radius: 2px; padding: 0 var(--s3); min-height: 32px; display: inline-flex; align-items: center; gap: var(--s2);
+  cursor: pointer; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
+.btn:hover { background: var(--paper-2); border-color: var(--ink); }
+.btn .ico { width: 15px; height: 15px; }
+.mast { padding-top: var(--s7); }
+.mast h1 { font-size: var(--fs-xl); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.private { margin: var(--s4) 0 0; color: var(--ink-2); font-size: var(--fs-sm); max-width: 68ch; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s4) var(--s5);
+  margin: var(--s6) 0 0; padding: var(--s4) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.meta dt { font-size: var(--fs-sm); color: var(--ink-2); }
+.meta dd { margin: 2px 0 0; font-family: var(--mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.meta .warn dd { font-weight: 700; }
+.meta .note { display: flex; gap: var(--s1); align-items: flex-start; font-family: var(--serif); font-size: var(--fs-sm); font-weight: 400; margin-top: var(--s1); }
+.meta .note .ico { margin-top: 3px; }
+
+/* --------------------------------------------------------------- índice */
+.toc { font-size: var(--fs-sm); }
+.toc h2 { font-size: var(--fs-sm); color: var(--ink-2); font-weight: 600; margin-bottom: var(--s2); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: 6px 0; text-decoration: none; border-top: 1px solid var(--rule); }
+.toc a:hover { text-decoration: underline; }
+.toc .n { font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.toc .n.nv { color: var(--res-no_verificado); font-weight: 700; }
+@media (min-width: 1100px) {
+  .toc { position: sticky; top: var(--s5); align-self: start; padding-top: calc(var(--s7) + var(--s3) + 2px); }
+}
+@media (max-width: 1099px) {
+  .toc h2 { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .toc { padding-top: var(--s5); }
+  .toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); column-gap: var(--s5); }
+  .toc a { padding: 8px 0; }
+}
+
+/* --------------------------------------------------------------- secciones */
+.sec { padding-top: var(--s7); }
+.sec > h2 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4);
+  font-size: var(--fs-lg); line-height: 1.2; letter-spacing: -0.01em; padding-top: var(--s3);
+  border-top: 2px solid var(--ink); margin-bottom: var(--s5); }
+.sec > h2 .count { font: 400 var(--fs-sm) var(--mono); color: var(--ink-2); }
+h3.sub { font-size: var(--fs-md); line-height: 1.3; margin: var(--s6) 0 var(--s3); }
+.foot-note { font-size: var(--fs-sm); color: var(--ink-3); margin-top: var(--s3); }
+
+/* --------------------------------------------------------------- etiquetas */
+.sev, .res { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 7px; border-radius: 2px;
+  font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; white-space: nowrap;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+{% for s in ['critica', 'alta', 'media', 'baja', 'info'] %}
+.sev-{{ s }} { color: var(--sev-{{ s }}); background: var(--tint-{{ s }}); }
+{% endfor %}
+{% for r in ['cumple', 'falla', 'no_verificado', 'no_aplica'] %}
+.res-{{ r }} { color: var(--res-{{ r }}); background: var(--tint-{{ r }}); }
+{% endfor %}
+.ladder { width: 14px; height: 12px; }
+.ladder rect { stroke: currentColor; stroke-width: 1; }
+.ladder .on { fill: currentColor; }
+.ladder .off { fill: none; }
+.ladder .dot { fill: none; stroke-dasharray: 1 1.4; }
+.est { display: inline-block; padding: 1px 8px; border: 1px solid var(--ink); border-radius: 2px;
+  font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.est-sosp { border-style: dashed; border-color: var(--ink-2); font-weight: 500; }
+.est-sub { font-weight: 400; color: var(--ink-2); }
+.kev { display: inline-flex; padding: 0 7px; border-radius: 2px; background: var(--ink); color: var(--paper);
+  font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* --------------------------------------------------------------- qué arreglar primero */
+.first { display: grid; grid-template-columns: 1fr; gap: var(--s6); }
+@media (min-width: 900px) { .first { grid-template-columns: minmax(260px, 5fr) 7fr; gap: var(--s7); } }
+.expo .label { font-size: var(--fs-sm); color: var(--ink-2); margin: 0; }
+.expo .level { font-size: var(--fs-xl); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; margin: var(--s1) 0 var(--s4); }
+{% for s in ['critica', 'alta', 'media', 'baja'] %}
+.expo-{{ s }} .level { color: var(--sev-{{ s }}); }
+.expo-{{ s }} .scale li[aria-current] { color: var(--sev-{{ s }}); }
+.expo-{{ s }} .scale li[aria-current]::before { background: var(--sev-{{ s }}); border-color: var(--sev-{{ s }}); }
+{% endfor %}
+.scale { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  font-size: var(--fs-xs); color: var(--ink-3); }
+.scale li::before { content: ''; display: block; height: 10px; border: 1px solid var(--ink-3); margin-bottom: var(--s1);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.scale li[aria-current] { font-weight: 700; }
+.expo .note { font-size: var(--fs-sm); color: var(--ink-3); margin-top: var(--s3); }
+.summary { font-size: 1.1875rem; line-height: 1.5; }
+.summary p:last-child { margin-bottom: 0; }
+
+.fixlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.fixlist li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: var(--s1) var(--s4); align-items: baseline;
+  padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.fixlist .t a { font-weight: 600; text-decoration-color: var(--rule); }
+.fixlist .t a:hover { text-decoration-color: var(--ink); }
+.fixlist .w { display: block; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink-2); margin-top: 2px; overflow-wrap: anywhere; }
+.fixlist .s { text-align: right; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink-2); white-space: nowrap; }
+.fixlist .s b { display: block; font: 600 var(--fs-md)/1.1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.empty { color: var(--ink-2); padding: var(--s4) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+.bar { display: flex; gap: 2px; height: 14px; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bar .seg { flex-basis: 0; min-width: 3px; }
+.seg-cumple { background: var(--res-cumple); }
+.seg-falla { background: var(--res-falla); }
+.seg-no_verificado { background: var(--hatch), var(--tint-no_verificado); box-shadow: inset 0 0 0 1px var(--res-no_verificado); }
+.seg-no_aplica { background: transparent; box-shadow: inset 0 0 0 1px var(--ink-3); }
+.cov { margin-top: var(--s3); }
+.cov .bar { height: 22px; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); list-style: none; margin: var(--s3) 0 0; padding: 0; font-size: var(--fs-sm); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { font-variant-numeric: tabular-nums; }
+.legend .sw { width: 14px; height: 14px; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cov-warn { font-weight: 600; }
+.nv-link { display: inline-flex; align-items: center; gap: 6px; color: var(--res-no_verificado); font-weight: 600; }
+
+/* --------------------------------------------------------------- filtros */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4) var(--s5); padding: var(--s4) 0;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: var(--s2); }
+.fgroup { border: 0; margin: 0; padding: 0; min-width: 0; }
+.fgroup legend, .fgroup > label { display: block; padding: 0; font-size: var(--fs-sm); color: var(--ink-2); margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 var(--fs-sm)/1 var(--serif); color: var(--ink-2); background: transparent; border: 1px solid var(--rule);
+  border-radius: 2px; min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease); }
+.chip:hover { border-color: var(--ink-3); color: var(--ink); }
+.chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--paper-2); }
+.chip[aria-pressed="false"] .ladder, .chip[aria-pressed="false"] .ico { opacity: .55; }
+.chip[aria-pressed="false"] > span:not(.n) { text-decoration: line-through; text-decoration-thickness: 1px; }
+.chip .n { font-family: var(--mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+{% for s in ['critica', 'alta', 'media', 'baja', 'info'] %}
+.chip[data-v="{{ s }}"] .ladder { color: var(--sev-{{ s }}); }
+{% endfor %}
+{% for r in ['cumple', 'falla', 'no_verificado', 'no_aplica'] %}
+.chip[data-v="{{ r }}"] .ico { color: var(--res-{{ r }}); }
+{% endfor %}
+select { font: 400 var(--fs-sm)/1.2 var(--serif); color: var(--ink); background: var(--paper); border: 1px solid var(--ink-3);
+  border-radius: 2px; min-height: 32px; padding: 0 var(--s2); max-width: 22rem; }
+.factions { display: flex; gap: var(--s2); margin-left: auto; }
+.fstatus { font-size: var(--fs-sm); color: var(--ink-2); margin: 0 0 var(--s2); min-height: 1.5em; }
+
+/* --------------------------------------------------------------- hallazgo */
+.hz { border-bottom: 1px solid var(--rule); }
+.hz:first-of-type { border-top: 1px solid var(--ink); }
+.hz-sum { position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: var(--s4);
+  padding: var(--s4) 0; align-items: start; }
+.hz-n { font: 400 var(--fs-sm)/2 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.hz-title { font-size: var(--fs-md); line-height: 1.3; text-wrap: pretty; }
+.hz-toggle { all: unset; cursor: pointer; display: inline; }
+.hz-toggle::after { content: ''; position: absolute; inset: 0; }
+.hz-toggle:focus-visible { outline: none; }
+.hz-toggle:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hz-sum:hover .hz-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.hz-where { margin: 6px 0 0; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink-2); overflow-wrap: anywhere; }
+.hz-where span + span::before { content: ' · '; color: var(--ink-3); }
+.hz-score { text-align: right; display: flex; align-items: flex-start; gap: var(--s3); }
+.hz-score .num { font: 600 var(--fs-md)/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.hz-score .num small { display: block; font: 400 var(--fs-xs) var(--mono); color: var(--ink-3); }
+.chev { width: 18px; height: 18px; margin-top: 4px; color: var(--ink-2); transition: transform 150ms var(--ease); display: none; }
+.js .chev { display: block; }
+.hz-toggle[aria-expanded="true"] ~ .chev, .hz.open .chev { transform: rotate(180deg); }
+.hz-body { padding: var(--s2) 0 var(--s6) calc(2.25rem + var(--s4)); display: grid; grid-template-columns: 1fr; gap: var(--s5) var(--s7); }
+@media (min-width: 900px) { .hz-body { grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); gap: var(--s5) var(--s6); } }
+.facts { margin: 0; font-size: var(--fs-sm); }
+.facts > div { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+.facts > div:first-child { border-top: 0; padding-top: 0; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.facts dd code { font-size: var(--fs-xs); }
+.facts .vector { display: block; font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.45; margin-top: 2px; word-break: break-all; }
+.facts .score { font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts ul { list-style: none; margin: 0; padding: 0; }
+.facts li + li { margin-top: 2px; }
+.story { min-width: 0; }
+.story h4 { font-size: var(--fs-base); margin: var(--s5) 0 var(--s2); }
+.story > :first-child { margin-top: 0; }
+.story .why-suspect { padding: var(--s3) var(--s4); border: 1px dashed var(--ink-2); }
+.story .why-suspect h4 { margin-top: 0; }
+.cvss-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-top: var(--s2); }
+.cvss-table th, .cvss-table td { text-align: left; vertical-align: top; padding: 6px var(--s3) 6px 0; border-top: 1px solid var(--rule); }
+.cvss-table th { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; width: 1%; }
+.code { margin: var(--s2) 0 0; border: 1px solid var(--rule); background: var(--paper-2);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.code .cap { display: flex; justify-content: space-between; gap: var(--s3); padding: 4px var(--s3); border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-xs); color: var(--ink-2); }
+.code pre { margin: 0; padding: var(--s3); overflow-x: auto; font-size: var(--fs-xs); line-height: 1.6; tab-size: 2; }
+.code pre code { font-size: inherit; }
+.diff pre { padding: var(--s2) 0; }
+.diff .ln { display: block; padding: 0 var(--s3); min-width: max-content; white-space: pre; }
+.diff .ln-add { background: var(--diff-add); }
+.diff .ln-del { background: var(--diff-del); }
+.diff .ln-add::first-letter { color: var(--res-cumple); font-weight: 700; }
+.diff .ln-del::first-letter { color: var(--res-falla); font-weight: 700; }
+.diff .ln-hunk, .diff .ln-file { color: var(--ink-3); }
+.expected { margin-top: var(--s2); font-size: var(--fs-sm); }
+.expected b { font-weight: 600; }
+
+/* --------------------------------------------------------------- tablas */
+.tbl-wrap { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums lining-nums; }
+.tbl caption { text-align: left; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.tbl thead th { font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--ink); padding-top: 0; white-space: nowrap; }
+.tbl .num { text-align: right; width: 1%; white-space: nowrap; padding-left: var(--s3); }
+.tbl .zero { color: var(--ink-3); }
+.tbl .id { font-family: var(--mono); font-size: var(--fs-xs); white-space: nowrap; padding-top: 10px; }
+.tbl td.dist { width: 30%; min-width: 120px; padding-top: 12px; }
+.tbl .nv-n { color: var(--res-no_verificado); font-weight: 700; }
+.tbl .fa-n { color: var(--res-falla); font-weight: 700; }
+.tbl .small { color: var(--ink-2); }
+.tbl .links a { font-family: var(--mono); font-size: var(--fs-xs); }
+.rfilter { margin-bottom: var(--s4); }
+@media (max-width: 759px) {
+  .tbl.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tbl.stack, .tbl.stack tbody, .tbl.stack tr, .tbl.stack td { display: block; width: 100%; }
+  .tbl.stack tr { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+  .tbl.stack td { border: 0; padding: 2px 0; text-align: left; }
+  .tbl.stack td[data-label]::before { content: attr(data-label); display: block; font-family: var(--serif); font-size: var(--fs-xs); color: var(--ink-2); }
+  .tbl.stack td.id { padding-top: 0; }
+  /* filas compactas: lo que identifica y el estado en la misma línea */
+  .tbl.matrix tr, .tbl.ctl tr, .tbl.tools tr { display: grid; column-gap: var(--s3); align-items: baseline; }
+  .tbl.matrix tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tbl.matrix td:first-child, .tbl.matrix td.dist { grid-column: 1 / -1; }
+  .tbl.matrix td.dist { padding: var(--s2) 0 var(--s1); }
+  .tbl.matrix td.num { font-size: var(--fs-base); }
+  .tbl.ctl tr, .tbl.tools tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .tbl.ctl td, .tbl.tools td { grid-column: 1 / -1; }
+  .tbl.ctl td:nth-child(3), .tbl.tools td:nth-child(3) { grid-column: 2; grid-row: 1; width: auto; }
+  .tbl.ctl td:nth-child(3)::before, .tbl.tools td:nth-child(3)::before { display: none !important; }
+  .tbl.ctl td:first-child, .tbl.tools td:first-child { grid-column: 1; grid-row: 1; align-self: center; }
+  .tbl.ctl td:nth-child(3), .tbl.tools td:nth-child(3) { align-self: center; }
+  .tbl.ctl td:nth-child(2) { font-weight: 600; }
+  .tbl.tools td:nth-child(2), .tbl.tools td:nth-child(4) { grid-column: auto; display: inline-block; }
+  .tbl.tools td:nth-child(2) { grid-column: 1; }
+  .tbl.tools td:nth-child(4) { grid-column: 2; text-align: right; }
+}
+
+/* --------------------------------------------------------------- no verificado */
+.sec-nv { margin-top: var(--s7); padding: 0 var(--s5) var(--s5); background: #F5F0EF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sec-nv > h2 { margin-left: calc(-1 * var(--s5)); margin-right: calc(-1 * var(--s5)); padding-left: var(--s5); padding-right: var(--s5); border-top: 0; padding-top: calc(var(--s3) + 10px); position: relative; color: var(--ink); }
+.sec-nv > h2::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--hatch);
+  border-top: 2px solid var(--res-no_verificado); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.nvlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.nvlist li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.nvlist .ico { color: var(--res-no_verificado); width: 18px; height: 18px; margin-top: 3px; }
+.nvlist .ico.tool { color: var(--res-falla); }
+.nvlist .what { font-weight: 600; }
+.nvlist .what code { font-weight: 400; margin-right: var(--s2); }
+.nvlist .why { color: var(--ink-2); }
+.good { margin: 0; padding-left: 1.2em; }
+.good li { margin-bottom: var(--s1); }
+.good li::marker { color: var(--res-cumple); }
+.tool-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.tool-ok { color: var(--res-cumple); }
+.tool-error { color: var(--res-falla); }
+.tool-other { color: var(--ink-2); }
+.stacks { margin-top: var(--s4); font-size: var(--fs-sm); }
+.stacks code { background: var(--paper-2); padding: 1px 5px; border-radius: 2px; }
+footer.end { margin-top: var(--s8); padding-top: var(--s3); border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap;
+  gap: var(--s2) var(--s5); justify-content: space-between; font-size: var(--fs-sm); color: var(--ink-2); }
+footer.end svg { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+
+/* --------------------------------------------------------------- móvil */
+@media (max-width: 759px) {
+  :root { --fs-xl: 2rem; --fs-lg: 1.5rem; --fs-md: 1.1875rem; }
+  .page { padding: var(--s4) 20px var(--s7); }
+  .mast { padding-top: var(--s5); }
+  .brand .doc { display: none; }
+  .btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .btn { min-height: 44px; min-width: 44px; justify-content: center; }
+  .chip, select { min-height: 44px; }
+  .fixlist li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fixlist .b { grid-column: 1 / -1; }
+  .hz-sum { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); }
+  .hz-n { display: none; }
+  .hz-body { padding-left: 0; }
+  .factions { margin-left: 0; width: 100%; }
+  .factions .btn { flex: 1; }
+  .summary { font-size: var(--fs-base); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* --------------------------------------------------------------- impresión */
+@page {
+  size: A4; margin: 16mm 14mm 18mm;
+  @top-left { content: {{ ('baluarte · ' ~ d.proyecto) | css_str }}; font: 9pt var(--serif); color: #55514A; }
+  @bottom-right { content: {{ t.page | css_str }} " " counter(page) " / " counter(pages); font: 9pt var(--serif); color: #55514A; }
+}
+@media print {
+  :root { --fs-base: 10.5pt; --fs-sm: 9pt; --fs-xs: 8pt; --fs-md: 12.5pt; --fs-lg: 16pt; --fs-xl: 26pt; }
+  body { background: #fff; }
+  .page { padding: 0; max-width: none; }
+  .layout { display: block; }
+  .toc, .filters, .fstatus, .btn, .rfilter, .skip, .chev, .nv-link .ico { display: none !important; }
+  .hz[hidden] { display: block !important; }
+  tr[hidden] { display: table-row !important; }
+  #f-empty, .nv-link { display: none !important; }
+  .summary { font-size: 11.5pt; }
+  .hz-body { display: grid !important; grid-template-columns: 190px minmax(0, 1fr); padding-left: 0; }
+  .first { grid-template-columns: 5fr 7fr; }
+  .sec { padding-top: 10mm; }
+  .sec > h2 { break-after: avoid; }
+  .hz-sum, h3, h4, .fixlist li, .nvlist li, .tbl tr, .cvss-table tr { break-inside: avoid; }
+  .hz-sum { break-after: avoid; }
+  .code pre { white-space: pre-wrap; overflow: visible; word-break: break-all; }
+  .diff .ln { white-space: pre-wrap; min-width: 0; }
+  a { text-decoration: none; }
+  .mast { padding-top: 6mm; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="logo" viewBox="0 0 48 48"><path d="M1.5 31V39.5H46.5V31" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 41V30L24 10L37 30V41Z" fill="currentColor"/><path d="M15 38V31.2L24 17.4L33 31.2V38" fill="none" stroke="var(--paper)" stroke-width="2"/></symbol>
+    <symbol id="i-cumple" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="square"/></symbol>
+    <symbol id="i-falla" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="currentColor"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="#fff" stroke-width="1.8"/></symbol>
+    <symbol id="i-no_verificado" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.6 1.8"/><path d="M6.1 6.2a1.95 1.95 0 1 1 2.6 1.85c-.45.17-.7.5-.7.98v.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="7.25" y="10.6" width="1.5" height="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-no_aplica" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.8 8h6.4" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 16 16"><path d="M4 6V1.5h8V6M4 12H2V6h12v6h-2M4 9.5h8V14.5H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.8L15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v4" stroke="currentColor" stroke-width="1.6"/><rect x="7.2" y="11" width="1.6" height="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#contenido">{{ t.skip }}</a>
+<div class="page">
+  <header class="letterhead">
+    <div class="brand"><svg aria-hidden="true" focusable="false"><use href="#logo"/></svg><span>baluarte</span><span class="doc">{{ t.doc }}</span></div>
+    <button type="button" class="btn" id="imprimir" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-print"/></svg><span class="lbl">{{ t.print }}</span></button>
+  </header>
+  <header class="mast">
+    <h1>{{ d.proyecto }}</h1>
+    <p class="private">{{ t.private }}</p>
+    <dl class="meta">
+      <div><dt>{{ t.run }}</dt><dd>{{ corrida.get('id') or '—' }}</dd></div>
+      <div><dt>{{ t.mode }}</dt><dd>{{ modo or '—' }}</dd></div>
+      <div><dt>{{ t.catalog }}</dt><dd>{{ d.catalogo.version }}</dd></div>
+      <div{% if aviso_corte %} class="warn"{% endif %}><dt>{{ t.cutoff }}</dt><dd>{{ fecha_corte }}{% if aviso_corte %}<span class="note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span>{{ aviso_corte }}</span></span>{% endif %}</dd></div>
+      <div><dt>baluarte</dt><dd>{{ version }}</dd></div>
+    </dl>
+  </header>
+  <div class="layout">
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">{{ t.toc }}</h2>
+      <ol>
+        <li><a href="#primero"><span>{{ t.sec_first }}</span></a></li>
+        <li><a href="#hallazgos"><span>{{ t.sec_findings }}</span><span class="n">{{ hallazgos | length }}</span></a></li>
+        <li><a href="#matriz"><span>{{ t.sec_matrix }}</span></a></li>
+        <li><a href="#controles"><span>{{ t.sec_controls }}</span><span class="n">{{ cobertura | length }}</span></a></li>
+        <li><a href="#no-verificado"><span>{{ t.sec_unverified }}</span><span class="n nv">{{ n_pendientes }}</span></a></li>
+        {% if d.lo_bueno %}<li><a href="#bien"><span>{{ t.sec_good }}</span><span class="n">{{ d.lo_bueno | length }}</span></a></li>{% endif %}
+        {% if descartados %}<li><a href="#descartados"><span>{{ t.sec_discarded }}</span><span class="n">{{ descartados | length }}</span></a></li>{% endif %}
+        <li><a href="#herramientas"><span>{{ t.sec_tools }}</span><span class="n">{{ d.ejecuciones | length }}</span></a></li>
+      </ol>
+    </nav>
+    <main id="contenido" tabindex="-1">
+
+      <section class="sec" id="primero" aria-labelledby="primero-h">
+        <h2 id="primero-h">{{ t.sec_first }}</h2>
+        <div class="first">
+          <div class="expo expo-{{ expo_sev }}">
+            <p class="label">{{ t.exposure }}</p>
+            <p class="level">{{ expo_txt[expo] }}</p>
+            <ol class="scale" aria-label="{{ t.exposure }}">
+              {% for nv_ in niveles %}<li{% if nv_ == expo %} aria-current="true"{% endif %}>{{ expo_corto[nv_] }}</li>{% endfor %}
+            </ol>
+            <p class="note">{{ t.exposure_note }}</p>
+          </div>
+          <div class="summary prose">
+            {% if d.resumen_ejecutivo %}
+            {% for par in d.resumen_ejecutivo.split('\n\n') %}<p>{{ par }}</p>{% endfor %}
+            {% else %}
+            <p>{{ t.auto_summary.format(lvl=expo_txt[expo], c=n_conf, s=n_sosp) }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <h3 class="sub">{{ t.fix_first }}</h3>
+        {% if top %}
+        <ol class="fixlist">
+          {% for x in top %}
+          <li>
+            <span class="b">{{ sev_badge(x.sev) }}</span>
+            <span class="t"><a href="#{{ x.anchor }}">{{ x.h.titulo }}</a>{% if x.donde %}<span class="w">{{ x.donde | join(' · ') }}</span>{% endif %}</span>
+            <span class="s">{% if x.h.cvss %}<b>{{ '%.1f' | format(x.h.cvss.puntaje) }}</b>CVSS{% endif %}{% if x.esfuerzo %}{% if x.h.cvss %} · {% endif %}{{ t.effort | lower }} {{ x.h.esfuerzo.value }}{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">{{ t.none_confirmed }}</p>
+        {% endif %}
+
+        <h3 class="sub">{{ t.coverage }}</h3>
+        <div class="cov prose">
+          <p>{{ t.cov_line.format(total=total, cumple=cc.cumple, falla=cc.falla, nv=cc.no_verificado) }} <span class="cov-warn">{{ t.cov_warn }}</span></p>
+          {% if total %}{{ barra(cc, total) }}{% endif %}
+          <ul class="legend">
+            <li><span class="sw seg-cumple"></span>{{ res_txt.cumple }} <b>{{ cc.cumple }}</b></li>
+            <li><span class="sw seg-falla"></span>{{ res_txt.falla }} <b>{{ cc.falla }}</b></li>
+            <li><span class="sw seg-no_verificado"></span>{{ res_txt.no_verificado }} <b>{{ cc.no_verificado }}</b></li>
+          </ul>
+          <p class="foot-note">{{ t.cov_na.format(n=cc.no_aplica) }}</p>
+          {% if cc.no_verificado or errores or sin_triage %}<p><a class="nv-link" href="#no-verificado">{{ t.see_unverified }}<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>{% endif %}
+        </div>
+      </section>
+
+      <section class="sec" id="hallazgos" aria-labelledby="hallazgos-h">
+        <h2 id="hallazgos-h">{{ t.sec_findings }}<span class="count">{{ t.n_conf.format(n=n_conf) }} · {{ t.n_sosp.format(n=n_sosp) }}</span></h2>
+        {% if hallazgos %}
+        <div class="filters" role="group" aria-label="{{ t.f_label }}" hidden>
+          <fieldset class="fgroup">
+            <legend>{{ t.f_sev }}</legend>
+            <div class="chips">
+              {% for s in sev_orden if sev_conteo[s] %}<button type="button" class="chip" data-f="sev" data-v="{{ s }}" aria-pressed="true">{{ escalera(s) }}<span>{{ sev_txt[s] }}</span><span class="n">{{ sev_conteo[s] }}</span></button>{% endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="fgroup">
+            <legend>{{ t.f_state }}</legend>
+            <div class="chips">
+              <button type="button" class="chip" data-f="est" data-v="confirmado" aria-pressed="true"><span>{{ t.confirmed }}</span><span class="n">{{ n_conf }}</span></button>
+              <button type="button" class="chip" data-f="est" data-v="sospecha" aria-pressed="true"><span>{{ t.suspect }}</span><span class="n">{{ n_sosp }}</span></button>
+            </div>
+          </fieldset>
+          <div class="fgroup">
+            <label for="f-ctl">{{ t.f_ctl }}</label>
+            <select id="f-ctl">
+              <option value="">{{ t.f_all_ctl }}</option>
+              {% for c in ctl_filtro %}<option value="{{ c }}">{{ c }}{% if ctl_titulos.get(c) %} · {{ ctl_titulos[c] }}{% endif %}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="factions">
+            <button type="button" class="btn" id="f-reset">{{ t.f_reset }}</button>
+            <button type="button" class="btn" id="f-open">{{ t.f_open }}</button>
+            <button type="button" class="btn" id="f-close">{{ t.f_close }}</button>
+          </div>
+        </div>
+        <p class="fstatus" id="f-status" role="status" aria-live="polite" hidden></p>
+        <p class="empty" id="f-empty" hidden>{{ t.f_empty }} <button type="button" class="btn" id="f-reset2">{{ t.f_reset }}</button></p>
+        {% for x in hallazgos %}
+        {% set h = x.h %}
+        <article class="hz" id="{{ x.anchor }}" data-sev="{{ x.sev }}" data-estado="{{ 'confirmado' if x.confirmado else 'sospecha' }}" data-ctl="{{ x.controles | map(attribute='id') | join(' ') }}" aria-labelledby="t-{{ loop.index }}">
+          <div class="hz-sum">
+            <span class="hz-n">{{ '%02d' | format(x.n) }}</span>
+            <div class="hz-head">
+              <p class="hz-tags">{{ sev_badge(x.sev) }}{{ estado(x) }}{% if h.kev %}<span class="kev">CISA KEV</span>{% endif %}</p>
+              <h3 class="hz-title" id="t-{{ loop.index }}"><button type="button" class="hz-toggle" aria-expanded="true" aria-controls="b-{{ loop.index }}">{{ h.titulo }}</button></h3>
+              {% if x.donde or h.id %}<p class="hz-where">{% if h.id %}<span>{{ h.id }}</span>{% endif %}{% for w in x.donde %}<span>{{ w }}</span>{% endfor %}</p>{% endif %}
+            </div>
+            <div class="hz-score">
+              {% if h.cvss %}<span class="num">{{ '%.1f' | format(h.cvss.puntaje) }}<small>CVSS 4.0</small></span>{% endif %}
+              <svg class="chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+          <div class="hz-body" id="b-{{ loop.index }}">
+            <dl class="facts">
+              {% if h.cvss %}
+              <div><dt>{{ t.cvss }}</dt><dd><span class="score">{{ '%.1f' | format(h.cvss.puntaje) }}</span> {{ sev_txt[h.cvss.severidad.value] | lower }}
+                {% if x.calc %}<a class="vector" href="{{ x.calc }}" title="{{ t.calc }}">{{ h.cvss.vector }}</a>{% else %}<span class="vector">{{ h.cvss.vector }}</span>{% endif %}</dd></div>
+              {% endif %}
+              {% if x.controles %}<div><dt>{{ t.controls }}</dt><dd><ul>{% for c in x.controles %}<li><code>{{ c.id }}</code>{% if c.titulo %} {{ c.titulo }}{% endif %}</li>{% endfor %}</ul></dd></div>{% endif %}
+              {% if x.cwe %}<div><dt>{{ t.cwe }}</dt><dd>{% for c, url in x.cwe %}{% if url %}<a href="{{ url }}"><code>{{ c }}</code></a>{% else %}<code>{{ c }}</code>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+              {% if x.donde %}<div><dt>{{ t.where }}</dt><dd><ul>{% for w in x.donde %}<li><code>{{ w }}</code></li>{% endfor %}</ul></dd></div>{% endif %}
+              <div><dt>{{ t.origin }}</dt><dd><code>{{ h.origen }}</code>{% if h.duplicados %}<br><span class="small">{{ t.also }}: {% for o in h.duplicados %}<code>{{ o }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</dd></div>
+              {% if h.cve %}<div><dt>{{ t.advisories }}</dt><dd><ul>{% for c in h.cve %}<li><code>{{ c }}</code></li>{% endfor %}</ul>{% if h.kev %}<strong>{{ t.kev }}</strong>{% endif %}{% if h.epss is not none %}{% if h.kev %}<br>{% endif %}{{ t.epss }} {{ '%.1f' | format(h.epss * 100) }} %{% endif %}</dd></div>{% endif %}
+              {% if x.esfuerzo %}<div><dt>{{ t.effort }}</dt><dd>{{ x.esfuerzo }}</dd></div>{% endif %}
+            </dl>
+            <div class="story">
+              {% if h.estado.value == 'sospecha' and h.motivo_estado %}
+              <div class="why-suspect"><h4>{{ t.why_suspect }}</h4><p>{{ h.motivo_estado }}</p></div>
+              {% endif %}
+              {% if h.dano %}<h4>{{ t.damage }}</h4><p class="prose">{{ h.dano }}</p>{% endif %}
+              {% if h.evidencia %}<h4>{{ t.evidence }}</h4><p class="prose">{{ h.evidencia }}</p>{% endif %}
+              {% if h.reproduccion %}
+              <h4>{{ t.repro }}</h4>
+              <div class="code"><div class="cap"><span>{{ x.repro_tipo }}</span></div><pre><code>{{ h.reproduccion.contenido }}</code></pre></div>
+              {% if h.reproduccion.esperado %}<p class="expected"><b>{{ t.expected }}:</b> {{ h.reproduccion.esperado }}</p>{% endif %}
+              {% endif %}
+              {% if h.arreglo_minimo %}
+              <h4>{{ t.fix_min }}</h4>
+              <p class="prose">{{ h.arreglo_minimo.descripcion }}</p>
+              {% if x.diff %}
+              <div class="code diff"><div class="cap"><span>{{ t.patch }} · diff</span><span>{{ t.patch_note }}</span></div><pre><code>{% for k, ln in x.diff %}<span class="ln ln-{{ k }}">{{ ln or ' ' }}</span>{% endfor %}</code></pre></div>
+              {% endif %}
+              {% endif %}
+              {% if h.mejora %}<h4>{{ t.improve }}</h4><p class="prose">{{ h.mejora }}</p>{% endif %}
+              {% if h.cvss and h.cvss.justificacion %}
+              <h4>{{ t.cvss }} · {{ t.why | lower }}</h4>
+              <table class="cvss-table">
+                <thead class="vh"><tr><th scope="col">{{ t.metric }}</th><th scope="col">{{ t.why }}</th></tr></thead>
+                <tbody>{% for mt, j in h.cvss.justificacion.items() %}<tr><th scope="row">{{ mt }}</th><td>{{ j }}</td></tr>{% endfor %}</tbody>
+              </table>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+        {% else %}
+        <p class="empty">{{ t.no_findings }}</p>
+        {% endif %}
+      </section>
+
+      <section class="sec" id="matriz" aria-labelledby="matriz-h">
+        <h2 id="matriz-h">{{ t.sec_matrix }}</h2>
+        <div class="tbl-wrap">
+          <table class="tbl stack matrix">
+            <thead><tr><th scope="col">{{ t.standard }}</th><th scope="col">{{ t.distribution }}</th>
+              {% for r in ['cumple', 'falla', 'no_verificado', 'no_aplica'] %}<th scope="col" class="num">{{ res_txt[r] }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for m in matriz %}
+              <tr>
+                <td>{% if m.url %}<a href="{{ m.url }}">{{ m.nombre }}</a>{% else %}{{ m.nombre }}{% endif %} <code class="small">{{ m.clave }}</code></td>
+                <td class="dist">{{ barra(m.n, m.total, 'bar-full') }}</td>
+                {% for r in ['cumple', 'falla', 'no_verificado', 'no_aplica'] %}<td class="num{% if not m.n[r] %} zero{% elif r == 'no_verificado' %} nv-n{% elif r == 'falla' %} fa-n{% endif %}" data-label="{{ res_txt[r] }}">{{ m.n[r] }}</td>{% endfor %}
+              </tr>
+              {% else %}
+              <tr><td colspan="6">—</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="foot-note">{{ t.matrix_note }}</p>
+      </section>
+
+      <section class="sec" id="controles" aria-labelledby="controles-h">
+        <h2 id="controles-h">{{ t.sec_controls }}<span class="count">{{ cobertura | length }}</span></h2>
+        <div class="fgroup rfilter" role="group" aria-label="{{ t.r_filter }}" hidden>
+          <div class="chips">
+            {% for r in ['falla', 'no_verificado', 'cumple', 'no_aplica'] if cc[r] %}<button type="button" class="chip" data-f="res" data-v="{{ r }}" aria-pressed="true">{{ res_icon(r) }}<span>{{ res_txt[r] }}</span><span class="n">{{ cc[r] }}</span></button>{% endfor %}
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl stack ctl" id="tabla-controles">
+            <thead><tr><th scope="col">{{ t.control }}</th><th scope="col"></th><th scope="col">{{ t.result }}</th><th scope="col">{{ t.evid_reason }}</th><th scope="col">{{ t.linked }}</th></tr></thead>
+            <tbody>
+              {% for c in cobertura %}
+              <tr data-res="{{ c.res }}">
+                <td class="id">{{ c.c.control }}</td>
+                <td>{{ c.titulo }}</td>
+                <td data-label="{{ t.result }}">{{ res_badge(c.res) }}</td>
+                <td data-label="{{ t.evid_reason }}" class="small">{{ c.texto }}</td>
+                <td class="links"{% if c.hallazgos %} data-label="{{ t.linked }}"{% endif %}>{% for hid, n in c.hallazgos %}{% if n %}<a href="#{{ hid }}">{{ '%02d' | format(n) }}</a>{% else %}<code>{{ hid }}</code>{% endif %}{% if not loop.last %} {% endif %}{% endfor %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec sec-nv" id="no-verificado" aria-labelledby="nv-h">
+        <h2 id="nv-h">{{ t.sec_unverified }}<span class="count">{{ n_pendientes }}</span></h2>
+        <p class="prose">{{ t.unverified_intro }}</p>
+        <ul class="nvlist">
+          {% for c in nv %}
+          <li>{{ res_icon('no_verificado') }}<div><span class="what"><code>{{ c.c.control }}</code>{{ c.titulo }}</span><br><span class="why">{{ c.c.razon }}</span></div></li>
+          {% endfor %}
+          {% for e in errores %}
+          <li><svg class="ico tool" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#i-falla"/></svg><div><span class="what"><code>{{ e.herramienta }}</code>{{ t.tool_failed }}</span><br><span class="why">{{ e.get('detalle', '') }}</span></div></li>
+          {% endfor %}
+          {% if sin_triage %}
+          <li>{{ res_icon('no_verificado') }}<div><span class="why">{{ t.untriaged.format(n=sin_triage) }}</span></div></li>
+          {% endif %}
+          {% if not nv and not errores and not sin_triage %}<li><span></span><div>{{ t.nothing_pending }}</div></li>{% endif %}
+        </ul>
+      </section>
+
+      {% if d.lo_bueno %}
+      <section class="sec" id="bien" aria-labelledby="bien-h">
+        <h2 id="bien-h">{{ t.sec_good }}</h2>
+        <ul class="good prose">{% for x in d.lo_bueno %}<li>{{ x }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% if descartados %}
+      <section class="sec" id="descartados" aria-labelledby="desc-h">
+        <h2 id="desc-h">{{ t.sec_discarded }}<span class="count">{{ descartados | length }}</span></h2>
+        <div class="tbl-wrap">
+          <table class="tbl stack">
+            <thead><tr><th scope="col">{{ t.origin }}</th><th scope="col">{{ t.finding }}</th><th scope="col">{{ t.reason }}</th></tr></thead>
+            <tbody>{% for h in descartados %}<tr><td class="id">{{ h.origen }}</td><td>{{ h.titulo }}</td><td class="small" data-label="{{ t.reason }}">{{ h.motivo_estado }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="sec" id="herramientas" aria-labelledby="herr-h">
+        <h2 id="herr-h">{{ t.sec_tools }}</h2>
+        <div class="tbl-wrap">
+          <table class="tbl stack tools">
+            <thead><tr><th scope="col">{{ t.tool }}</th><th scope="col">{{ t.version }}</th><th scope="col">{{ t.state }}</th><th scope="col" class="num">{{ t.findings_n }}</th><th scope="col">{{ t.detail }}</th></tr></thead>
+            <tbody>
+              {% for e in d.ejecuciones %}
+              {% set st = e.get('estado', '') %}
+              <tr>
+                <td class="id">{{ e.herramienta }}</td>
+                <td class="id small"{% if e.get('version') %} data-label="{{ t.version }}"{% endif %}>{{ e.get('version') or '' }}</td>
+                <td data-label="{{ t.state }}"><span class="tool-state {{ 'tool-ok' if st == 'ok' else ('tool-error' if st == 'error' else 'tool-other') }}">{% if st in ('ok', 'error') %}<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#i-{{ 'cumple' if st == 'ok' else 'falla' }}"/></svg>{% endif %}{{ tool_txt.get(st, st) }}</span></td>
+                <td class="num" data-label="{{ t.findings_n }}">{{ e.get('hallazgos', 0) }}</td>
+                <td class="small"{% if e.get('detalle') %} data-label="{{ t.detail }}"{% endif %}>{{ e.get('detalle', '') }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5">—</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if stacks %}<p class="stacks">{{ t.stacks }}: {% for s in stacks %}<code>{{ s }}</code>{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
+      </section>
+
+      <footer class="end">
+        <span><svg aria-hidden="true" focusable="false"><use href="#logo"/></svg>{{ t.footer.format(v=version, c=d.catalogo.version, f=fecha_corte) }}</span>
+        <span>{{ t.license }}</span>
+      </footer>
+    </main>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var T = { showing: {{ t.f_showing | tojson }} };
+  var items = $$('.hz');
+  function toggleOf(a) { return a.querySelector('.hz-toggle'); }
+  function setOpen(a, open) {
+    toggleOf(a).setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.getElementById(toggleOf(a).getAttribute('aria-controls')).hidden = !open;
+    a.classList.toggle('open', open);
+  }
+  items.forEach(function (a) {
+    setOpen(a, false);
+    toggleOf(a).addEventListener('click', function () { setOpen(a, toggleOf(a).getAttribute('aria-expanded') !== 'true'); });
+  });
+
+  var bar = document.querySelector('.filters');
+  var status = document.getElementById('f-status');
+  var empty = document.getElementById('f-empty');
+  var sel = document.getElementById('f-ctl');
+  if (bar) { bar.hidden = false; status.hidden = false; }
+  function pressed(f) { return $$('.chip[data-f="' + f + '"][aria-pressed="true"]').map(function (b) { return b.dataset.v; }); }
+  function apply() {
+    var sev = pressed('sev'), est = pressed('est'), ctl = sel ? sel.value : '', n = 0;
+    items.forEach(function (a) {
+      var ok = sev.indexOf(a.dataset.sev) > -1 && est.indexOf(a.dataset.estado) > -1 &&
+        (!ctl || (' ' + a.dataset.ctl + ' ').indexOf(' ' + ctl + ' ') > -1);
+      a.hidden = !ok; if (ok) n++;
+    });
+    if (status) status.textContent = T.showing.replace('{n}', n).replace('{t}', items.length);
+    if (empty) empty.hidden = n > 0;
+  }
+  function reset() {
+    $$('.chip[data-f="sev"], .chip[data-f="est"]').forEach(function (b) { b.setAttribute('aria-pressed', 'true'); });
+    if (sel) sel.value = '';
+    apply();
+  }
+  $$('.chip[data-f="sev"], .chip[data-f="est"]').forEach(function (b) {
+    b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); apply(); });
+  });
+  if (sel) sel.addEventListener('change', apply);
+  ['f-reset', 'f-reset2'].forEach(function (id) { var b = document.getElementById(id); if (b) b.addEventListener('click', reset); });
+  var bo = document.getElementById('f-open'), bc = document.getElementById('f-close');
+  if (bo) bo.addEventListener('click', function () { items.forEach(function (a) { if (!a.hidden) setOpen(a, true); }); });
+  if (bc) bc.addEventListener('click', function () { items.forEach(function (a) { setOpen(a, false); }); });
+  if (items.length) apply();
+
+  function openHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var a = id && document.getElementById(id);
+    if (a && a.classList.contains('hz')) { if (a.hidden) reset(); setOpen(a, true); }
+  }
+  window.addEventListener('hashchange', openHash);
+  openHash();
+
+  var rf = document.querySelector('.rfilter');
+  if (rf) {
+    rf.hidden = false;
+    var rows = $$('#tabla-controles tbody tr');
+    $$('.chip[data-f="res"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        var on = pressed('res');
+        rows.forEach(function (r) { r.hidden = on.indexOf(r.dataset.res) < 0; });
+      });
+    });
+  }
+
+  var pr = document.getElementById('imprimir');
+  if (pr && window.print) { pr.hidden = false; pr.addEventListener('click', function () { window.print(); }); }
+})();
+</script>
+</body>
+</html>

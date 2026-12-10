@@ -1,0 +1,44 @@
+id: BAL-BIZ-002
+titulo: Valores de negocio validados en el servidor
+frente: codigo
+descripcion: 'Montos, cantidades, descuentos, fechas y porcentajes se validan en el servidor: sin negativos,
+  sin precios mandados por el cliente, sin combinaciones imposibles.'
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-2.2.1
+  - v5.0.0-2.2.2
+  - v5.0.0-2.2.3
+  top10:
+  - A06:2025
+  cwe:
+  - CWE-20
+  - CWE-1284
+evidencia_cumple: El agente manda valores fuera de rango y combinaciones inválidas y el servidor los rechaza.
+arreglo_tipico: Define el esquema de cada operación con límites de negocio y recalcula totales en el servidor.
+version_desde: 0.1.0

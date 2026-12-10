@@ -1,0 +1,25 @@
+id: BAL-SEC-001
+titulo: Sin secretos en el código actual
+frente: secretos
+descripcion: Ningún archivo versionado del árbol actual contiene llaves, tokens, contraseñas ni cadenas
+  de conexión con credenciales. Un secreto en el repo lo tiene cualquiera que clone o vea un fork.
+stacks: []
+aplica_si:
+  siempre: true
+metodo:
+- herramienta: betterleaks
+  reglas:
+  - '*'
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-798
+  - CWE-540
+evidencia_cumple: betterleaks sobre el árbol actual sin hallazgos (o con cada uno descartado y justificado).
+arreglo_tipico: Mueve el secreto a una variable de entorno de la plataforma, rótalo (darlo por filtrado)
+  y agrega el patrón al .gitignore si venía de un archivo local.
+version_desde: 0.1.0

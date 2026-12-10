@@ -1,0 +1,38 @@
+rules:
+  - id: bal-nitro-redirect-abierto
+    # Qué detecta: un valor de la petición (query, parámetro de ruta, cuerpo o cabecera Referer)
+    # que llega a sendRedirect() o a navigateTo(..., { external: true }) sin pasar por una función
+    # de validación cuyo nombre lo indique (safeRedirect, validarRedireccion, isSafeUrl, ...).
+    # Qué NO detecta: validaciones hechas con un if antes del redirect (la regla las ignora y puede
+    # marcar código correcto: revísalo), redirecciones armadas en el cliente con window.location.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Redirección construida con datos del usuario (open redirect). Acepta solo rutas internas que
+      empiecen con "/" y no con "//", o destinos de una lista blanca.
+    mode: taint
+    pattern-sources:
+      - pattern: getQuery(...)
+      - pattern: getRouterParam(...)
+      - pattern: getRouterParams(...)
+      - pattern: readBody(...)
+      - pattern: getHeader($E, "referer")
+      - pattern: $ROUTE.query
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(safe|segur|valid|allow|permit|sanitiz|interna|internal|whitelist|lista).*
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: sendRedirect($E, $URL, ...)
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern-inside: "navigateTo($URL, {..., external: true, ...})"
+          - focus-metavariable: $URL
+    metadata:
+      baluarte-controles: [BAL-REDIR-001]
+      baluarte-severidad: media
+      cwe: ["CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"]
+      confidence: MEDIUM

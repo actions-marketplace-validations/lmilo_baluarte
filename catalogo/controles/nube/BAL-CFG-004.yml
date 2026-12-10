@@ -1,0 +1,24 @@
+id: BAL-CFG-004
+titulo: Redirects y rewrites sin proxy abierto
+frente: nube
+descripcion: Las reglas de redirect/rewrite de netlify.toml y vercel.json no reenvían rutas con comodín
+  a destinos armados con la ruta del usuario ni a hosts arbitrarios.
+stacks:
+- netlify
+- vercel
+aplica_si:
+  stacks:
+  - netlify
+  - vercel
+metodo:
+- cli: config-plataformas
+severidad_base: media
+mapeo:
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-918
+  - CWE-601
+evidencia_cumple: Ninguna regla de proxy usa el splat para elegir el host destino.
+arreglo_tipico: Fija el host de destino y usa el splat solo en el path.
+version_desde: 0.1.0

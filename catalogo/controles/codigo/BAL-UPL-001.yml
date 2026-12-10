@@ -1,0 +1,45 @@
+id: BAL-UPL-001
+titulo: Subidas con tamaño, tipo y extensión controlados
+frente: codigo
+descripcion: Las subidas tienen tamaño máximo, aceptan solo extensiones de una lista y comprueban el tipo
+  real del contenido, no el que declara el cliente.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: modelo-amenazas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-5.2.1
+  - v5.0.0-5.2.2
+  top10:
+  - A06:2025
+  cwe:
+  - CWE-434
+  - CWE-400
+evidencia_cumple: El agente sube un archivo enorme, uno con extensión doble y uno con tipo falso, y los
+  tres se rechazan.
+arreglo_tipico: Limita el tamaño en el servidor, valida la extensión y los magic bytes (file-type) antes
+  de guardar.
+version_desde: 0.1.0

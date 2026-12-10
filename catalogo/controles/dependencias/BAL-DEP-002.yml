@@ -1,0 +1,22 @@
+id: BAL-DEP-002
+titulo: Lockfile versionado y respetado en instalaciones
+frente: dependencias
+descripcion: Cada proyecto versiona su lockfile y lo instala en modo estricto (npm ci, pnpm install --frozen-lockfile,
+  uv sync --locked, composer install). Sin eso, cada build puede traer versiones nuevas sin revisar.
+stacks: []
+aplica_si:
+  siempre: true
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-15.2.4
+  - v5.0.0-15.1.2
+  top10:
+  - A03:2025
+  cwe:
+  - CWE-829
+evidencia_cumple: Lockfile presente y los scripts de CI y Dockerfile usan instalación estricta.
+arreglo_tipico: Versiona el lockfile y cambia `npm install` por `npm ci` en CI y en el Dockerfile.
+version_desde: 0.1.0

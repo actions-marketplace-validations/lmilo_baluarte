@@ -1,0 +1,39 @@
+id: BAL-DATA-006
+titulo: Consultas SQL parametrizadas
+frente: datos
+descripcion: 'Ningún dato entra a una consulta como texto: sin sql.raw dinámico, sin db.execute con templates
+  sin etiquetar y sin concatenación. Los nombres de columna u orden dinámicos salen de una lista blanca.'
+stacks:
+- postgres
+- supabase
+- drizzle
+- nuxt-nitro
+- nextjs
+- node-http
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - cloudflare-workers
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-drizzle-sql-raw-dinamico
+  - bal-sql-string-dinamico
+- agente: postgres-rls
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-1.2.4
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-89
+evidencia_cumple: Las reglas no marcan nada y el agente revisa cada sql.raw y sql.identifier restante.
+arreglo_tipico: Usa sql`... ${valor}` de Drizzle o parámetros $1; para ORDER BY, un mapa de columnas permitidas.
+version_desde: 0.1.0

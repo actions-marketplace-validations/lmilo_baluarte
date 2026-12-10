@@ -1,0 +1,33 @@
+id: BAL-XSS-001
+titulo: HTML sin escapar solo con contenido saneado
+frente: codigo
+descripcion: v-html, innerHTML y dangerouslySetInnerHTML se usan solo con contenido de confianza o pasado
+  por DOMPurify. El resto se renderiza como texto.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-vue-v-html
+  - bal-react-dangerously-set-inner-html
+- agente: modelo-amenazas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-1.3.1
+  - v5.0.0-3.2.2
+  - v5.0.0-1.2.1
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-79
+evidencia_cumple: Cada uso marcado tiene sanitizador o el agente demuestra que el contenido es de confianza.
+arreglo_tipico: Renderiza texto con {{ }} o sanitiza con DOMPurify.sanitize antes de inyectar HTML.
+version_desde: 0.1.0

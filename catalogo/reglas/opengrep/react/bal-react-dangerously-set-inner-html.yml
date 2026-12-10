@@ -1,0 +1,21 @@
+rules:
+  - id: bal-react-dangerously-set-inner-html
+    # Qué detecta: dangerouslySetInnerHTML con un valor que no es literal ni pasa visiblemente por un
+    # sanitizador (DOMPurify.sanitize, sanitize*, purify*).
+    # Qué NO detecta: el origen del dato (el agente lo sigue: si es HTML que tú generas desde
+    # Markdown ya saneado, es falso positivo), innerHTML asignado con refs, ni href="javascript:".
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      dangerouslySetInnerHTML con contenido dinámico: XSS si el HTML puede venir de un usuario o de
+      un modelo de IA. Sanitízalo con DOMPurify o renderiza texto.
+    patterns:
+      - pattern: "<$EL dangerouslySetInnerHTML={{__html: $X}} />"
+      - pattern-not: "<$EL dangerouslySetInnerHTML={{__html: '...'}} />"
+      - pattern-not: "<$EL dangerouslySetInnerHTML={{__html: $S.sanitize(...)}} />"
+      - pattern-not: "<$EL dangerouslySetInnerHTML={{__html: $F(...)}} />"
+    metadata:
+      baluarte-controles: [BAL-XSS-001]
+      baluarte-severidad: media
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      confidence: MEDIUM

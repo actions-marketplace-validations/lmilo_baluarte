@@ -1,0 +1,22 @@
+id: BAL-LAR-001
+titulo: Laravel sin APP_DEBUG en producción y con APP_KEY fuera del repo
+frente: codigo
+descripcion: APP_DEBUG es false en producción y APP_KEY vive solo en el entorno.
+stacks:
+- laravel
+aplica_si:
+  stacks:
+  - laravel
+metodo:
+- agente: nube-config
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.4.2
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-489
+evidencia_cumple: El agente revisa la configuración de la plataforma y config/app.php.
+arreglo_tipico: Fija APP_DEBUG=false en producción y rota APP_KEY si se versionó.
+version_desde: 0.1.0

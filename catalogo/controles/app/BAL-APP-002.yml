@@ -1,0 +1,45 @@
+id: BAL-APP-002
+titulo: Cookies de sesión con Secure, HttpOnly y SameSite
+frente: app
+descripcion: La cookie de sesión lleva Secure, HttpOnly y SameSite=Lax o Strict, idealmente con prefijo
+  __Host-. Sin HttpOnly, un XSS se lleva la sesión; sin Secure, viaja en claro.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-3.3.1
+  - v5.0.0-3.3.2
+  - v5.0.0-3.3.4
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-614
+  - CWE-1004
+  - CWE-1275
+evidencia_cumple: app-pasivo inspecciona Set-Cookie tras el login de prueba y encuentra los tres atributos.
+arreglo_tipico: 'Configura la cookie en el helper de sesión (nuxt-auth-utils: cookie.secure/httpOnly/sameSite).'
+version_desde: 0.1.0

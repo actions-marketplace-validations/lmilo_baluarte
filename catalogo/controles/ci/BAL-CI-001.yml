@@ -1,0 +1,29 @@
+id: BAL-CI-001
+titulo: Workflows de GitHub Actions sin configuraciones inseguras
+frente: ci
+descripcion: Los workflows no tienen inyección de plantillas, triggers peligrosos, permisos excesivos,
+  acciones sin fijar ni credenciales persistidas, según zizmor y checkov.
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- herramienta: zizmor
+  reglas:
+  - '*'
+- herramienta: checkov
+  reglas:
+  - '*'
+severidad_base: alta
+mapeo:
+  top10:
+  - A03:2025
+  - A08:2025
+  cwe:
+  - CWE-829
+  - CWE-94
+evidencia_cumple: zizmor y checkov sin hallazgos sobre .github/workflows.
+arreglo_tipico: Aplica la corrección que propone zizmor para cada regla (pin por SHA, permissions mínimos,
+  variables de entorno en lugar de ${{ }} dentro de run).
+version_desde: 0.1.0

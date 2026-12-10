@@ -1,0 +1,22 @@
+id: BAL-DOCKER-002
+titulo: El contenedor corre como usuario sin privilegios
+frente: infra
+descripcion: La imagen final declara USER distinto de root y el compose no usa privileged, cap_add amplio
+  ni monta /var/run/docker.sock. Un RCE en la app no debe dar root en el host.
+stacks:
+- docker
+aplica_si:
+  stacks:
+  - docker
+metodo:
+- agente: nube-config
+severidad_base: alta
+mapeo:
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-250
+evidencia_cumple: USER no root en la etapa final; compose sin privileged ni docker.sock.
+arreglo_tipico: Agrega `USER node` (o un usuario creado) al final del Dockerfile y quita privileged del
+  compose.
+version_desde: 0.1.0

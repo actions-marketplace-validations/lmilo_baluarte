@@ -1,0 +1,49 @@
+id: BAL-APP-003
+titulo: CORS restringido a orígenes conocidos
+frente: app
+descripcion: La API no refleja cualquier Origin ni combina comodín con credenciales. Si lo hace, cualquier
+  sitio que visite tu usuario lee sus datos.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+- herramienta: opengrep
+  reglas:
+  - bal-nitro-cors-origen-reflejado
+  - bal-express-cors-reflejo-credenciales
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-3.4.2
+  top10:
+  - A02:2025
+  - A01:2025
+  api:
+  - API8:2023
+  cwe:
+  - CWE-942
+evidencia_cumple: app-pasivo manda un Origin ajeno y no recibe Access-Control-Allow-Origin con ese valor;
+  las reglas de código no marcan nada.
+arreglo_tipico: 'Define una lista fija de orígenes y compárala exacta; no uses origin: true con credentials.'
+version_desde: 0.1.0

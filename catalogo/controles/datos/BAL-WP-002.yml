@@ -1,0 +1,24 @@
+id: BAL-WP-002
+titulo: Consultas de $wpdb con prepare()
+frente: datos
+descripcion: Toda consulta de $wpdb con variables pasa por $wpdb->prepare().
+stacks:
+- wordpress-plugin
+aplica_si:
+  stacks:
+  - wordpress-plugin
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-wp-wpdb-sin-prepare
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-1.2.4
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-89
+evidencia_cumple: La regla no marca consultas dinámicas sin prepare.
+arreglo_tipico: Envuelve la consulta en $wpdb->prepare() con %s, %d o %i.
+version_desde: 0.1.0

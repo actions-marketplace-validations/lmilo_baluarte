@@ -1,0 +1,44 @@
+id: BAL-BIZ-006
+titulo: Paginación y tamaños de respuesta con tope
+frente: codigo
+descripcion: Los listados aceptan limit con un máximo en el servidor y los exportes tienen tope o corren
+  en segundo plano. Un limit=1000000 no debe tumbar la app ni volcar la tabla.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-15.2.2
+  - v5.0.0-2.4.1
+  top10:
+  - A06:2025
+  api:
+  - API4:2023
+  cwe:
+  - CWE-770
+evidencia_cumple: El agente pide límites enormes y el servidor recorta o rechaza.
+arreglo_tipico: Aplica Math.min(limit, MAX) en el servidor y pagina por cursor.
+version_desde: 0.1.0

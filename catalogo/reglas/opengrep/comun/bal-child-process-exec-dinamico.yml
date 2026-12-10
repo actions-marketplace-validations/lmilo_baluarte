@@ -1,0 +1,68 @@
+rules:
+  - id: bal-child-process-exec-dinamico
+    # Qué detecta: exec/execSync de node:child_process (que pasan el texto a /bin/sh) con un comando
+    # armado por template o concatenación, y spawn/execFile con shell: true y argumentos dinámicos.
+    # Solo marca exec cuando viene de child_process (por import o require), así no confunde
+    # RegExp.prototype.exec.
+    # Qué NO detecta: execa/zx/shelljs, comandos guardados antes en una variable, ni inyección de
+    # argumentos en execFile sin shell (p. ej. un nombre de archivo que empieza con "--").
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Comando del sistema armado con texto dinámico: inyección de comandos si algo viene del usuario.
+      Usa execFile/spawn con la lista de argumentos separada y sin shell.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import { ..., exec, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., exec, ... } from 'node:child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., execSync, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., execSync, ... } from 'node:child_process'
+                  ...
+              - pattern-inside: |
+                  const { ..., exec, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  const { ..., execSync, ... } = require('child_process')
+                  ...
+          - pattern-either:
+              - pattern: $EXEC(`...${$X}...`, ...)
+              - pattern: $EXEC("..." + $X, ...)
+              - pattern: $EXEC($X + "...", ...)
+          - metavariable-regex:
+              metavariable: $EXEC
+              regex: ^(exec|execSync)$
+      - patterns:
+          - pattern-either:
+              - pattern: $CP.exec(`...${$X}...`, ...)
+              - pattern: $CP.execSync(`...${$X}...`, ...)
+              - pattern: $CP.exec("..." + $X, ...)
+              - pattern: $CP.execSync("..." + $X, ...)
+          - metavariable-regex:
+              metavariable: $CP
+              regex: ^(child_process|childProcess|cp)$
+      - patterns:
+          - pattern-either:
+              - pattern: "spawn($CMD, $ARGS, {..., shell: true, ...})"
+              - pattern: "execFile($CMD, $ARGS, {..., shell: true, ...})"
+              - pattern: "spawnSync($CMD, $ARGS, {..., shell: true, ...})"
+          - pattern-not: "$F('...', ['...'], {...})"
+          - pattern-not: "$F('...', ['...', '...'], {...})"
+          - pattern-not: "$F('...', [], {...})"
+      - patterns:
+          - pattern-either:
+              - pattern: "spawn($CMD, {..., shell: true, ...})"
+              - pattern: "spawnSync($CMD, {..., shell: true, ...})"
+          - pattern-not: "$F('...', {...})"
+    metadata:
+      baluarte-controles: [BAL-INJ-002]
+      baluarte-severidad: alta
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"]
+      confidence: HIGH

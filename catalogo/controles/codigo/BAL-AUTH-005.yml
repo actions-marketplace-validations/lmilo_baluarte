@@ -1,0 +1,45 @@
+id: BAL-AUTH-005
+titulo: Protección CSRF en operaciones que cambian estado
+frente: codigo
+descripcion: 'Con sesión por cookie, los handlers POST/PUT/PATCH/DELETE están protegidos contra peticiones
+  cruzadas: SameSite=Lax/Strict más verificación de Origin, o token anti-CSRF (nuxt-csurf). Ningún GET
+  cambia estado.'
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-3.5.1
+  - v5.0.0-3.5.3
+  - v5.0.0-3.3.2
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-352
+evidencia_cumple: El agente envía la operación desde otro origen con la cookie y el servidor la rechaza.
+arreglo_tipico: Activa SameSite=Lax, valida la cabecera Origin en un middleware de servidor y mueve a
+  POST cualquier GET que escriba.
+version_desde: 0.1.0

@@ -1,0 +1,47 @@
+id: BAL-BIZ-004
+titulo: Límites de uso y anti-automatización en flujos sensibles
+frente: codigo
+descripcion: Envíos de correo o SMS, exportes, creación de cuentas e invitaciones tienen límites por usuario
+  y globales, para que nadie agote la cuota ni use la app para spam.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-2.3.2
+  - v5.0.0-2.4.1
+  top10:
+  - A06:2025
+  api:
+  - API6:2023
+  - API4:2023
+  cwe:
+  - CWE-799
+  - CWE-770
+evidencia_cumple: El agente repite la operación por encima del límite documentado y recibe 429.
+arreglo_tipico: Agrega rate limiting por usuario e IP (p. ej. nuxt-security rateLimiter o un contador
+  en Redis/Postgres) en esos endpoints.
+version_desde: 0.1.0

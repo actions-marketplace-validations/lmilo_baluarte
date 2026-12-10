@@ -1,0 +1,35 @@
+id: BAL-DATA-001
+titulo: Tablas expuestas con RLS activo y con políticas
+frente: datos
+descripcion: Toda tabla con datos de usuarios o tenants tiene ROW LEVEL SECURITY habilitado y al menos
+  una política. RLS sin políticas niega todo; políticas sin RLS no hacen nada.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+  superficies:
+  - sql_con_rls
+  - politicas_rls_drizzle
+metodo:
+- cli: pg-catalogo
+- agente: postgres-rls
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.4.1
+  - v5.0.0-8.2.2
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-862
+  - CWE-1220
+evidencia_cumple: 'pg-catalogo lista las tablas del esquema de la app: todas con relrowsecurity y políticas,
+  o excluidas con razón documentada.'
+arreglo_tipico: ALTER TABLE ... ENABLE ROW LEVEL SECURITY y crea la política por tenant (o .enableRLS()
+  + pgPolicy en Drizzle) mediante una migración revisada.
+version_desde: 0.1.0

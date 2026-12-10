@@ -1,0 +1,43 @@
+id: BAL-APP-008
+titulo: Respuestas con datos sensibles no se guardan en caché
+frente: app
+descripcion: 'Las respuestas autenticadas llevan Cache-Control: no-store (o private) para que ni el CDN
+  ni el navegador compartido las guarden.'
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+severidad_base: baja
+mapeo:
+  asvs:
+  - v5.0.0-14.3.2
+  - v5.0.0-14.2.2
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-524
+evidencia_cumple: app-pasivo ve no-store o private en las respuestas de API autenticadas.
+arreglo_tipico: 'Agrega Cache-Control: no-store en el middleware de las rutas autenticadas y revisa las
+  reglas de caché del CDN.'
+version_desde: 0.1.0

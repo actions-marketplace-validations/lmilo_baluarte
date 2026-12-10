@@ -1,0 +1,47 @@
+id: BAL-APP-007
+titulo: Sin endpoints de depuración ni documentación interna expuestos
+frente: app
+descripcion: En producción no responden devtools, /_nitro, /docs u /openapi.json de APIs internas, paneles
+  de colas ni el método TRACE.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-13.4.2
+  - v5.0.0-13.4.4
+  - v5.0.0-13.4.5
+  - v5.0.0-15.2.3
+  top10:
+  - A02:2025
+  api:
+  - API9:2023
+  cwe:
+  - CWE-489
+evidencia_cumple: app-pasivo prueba la lista de rutas de depuración conocidas y TRACE, y todas fallan.
+arreglo_tipico: Desactiva devtools y docs en producción o protégelos con sesión de admin.
+version_desde: 0.1.0

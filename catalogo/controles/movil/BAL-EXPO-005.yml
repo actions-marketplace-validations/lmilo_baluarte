@@ -1,0 +1,20 @@
+id: BAL-EXPO-005
+titulo: Deep links que validan parámetros
+frente: movil
+descripcion: Los enlaces profundos validan sus parámetros y no ejecutan acciones sensibles sin confirmación.
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  masvs:
+  - MASVS-PLATFORM-1
+  cwe:
+  - CWE-939
+evidencia_cumple: El agente revisa los handlers de enlaces y prueba parámetros maliciosos.
+arreglo_tipico: Valida los parámetros con un esquema y pide confirmación antes de actuar.
+version_desde: 0.1.0

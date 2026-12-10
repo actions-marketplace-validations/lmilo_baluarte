@@ -1,0 +1,46 @@
+id: BAL-AUTH-011
+titulo: Política de contraseñas razonable y sin cuentas por defecto
+frente: codigo
+descripcion: Mínimo 8 caracteres (mejor 15), máximo de al menos 64, sin truncar, sin reglas de composición
+  absurdas, revisadas contra contraseñas filtradas; sin usuarios admin/admin.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-6.2.1
+  - v5.0.0-6.2.9
+  - v5.0.0-6.2.4
+  - v5.0.0-6.2.12
+  - v5.0.0-6.3.2
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-521
+  - CWE-1393
+evidencia_cumple: El agente revisa la validación de registro y cambio, y que no existan cuentas por defecto.
+arreglo_tipico: Valida longitud en el servidor y consulta la API k-anonymity de Have I Been Pwned al registrar.
+version_desde: 0.1.0

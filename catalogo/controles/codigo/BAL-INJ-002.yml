@@ -1,0 +1,37 @@
+id: BAL-INJ-002
+titulo: Sin comandos del sistema armados con datos
+frente: codigo
+descripcion: 'Ningún comando del sistema se arma como texto con datos: se usan execFile/spawn con argumentos
+  separados y sin shell.'
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- cloudflare-workers
+- expo
+- drizzle
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - cloudflare-workers
+  - expo
+  - drizzle
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-child-process-exec-dinamico
+severidad_base: critica
+mapeo:
+  asvs:
+  - v5.0.0-1.2.5
+  top10:
+  - A05:2025
+  cwe:
+  - CWE-78
+evidencia_cumple: 'La regla no marca exec con texto dinámico ni spawn con shell: true.'
+arreglo_tipico: Cambia exec(`cmd ${x}`) por execFile("cmd", [x]) y valida el valor contra una lista.
+version_desde: 0.1.0

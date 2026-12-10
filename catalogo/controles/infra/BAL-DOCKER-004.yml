@@ -1,0 +1,26 @@
+id: BAL-DOCKER-004
+titulo: Sin secretos en capas de la imagen
+frente: infra
+descripcion: Ni ARG, ni ENV, ni COPY meten secretos en la imagen; .dockerignore excluye .env, .git y llaves.
+  Cualquiera con la imagen puede leer cada capa.
+stacks:
+- docker
+aplica_si:
+  stacks:
+  - docker
+metodo:
+- agente: nube-config
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  - v5.0.0-13.4.1
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-538
+  - CWE-798
+evidencia_cumple: .dockerignore con .env* y .git; ningún ARG/ENV con nombre de secreto; secretos de build
+  vía --mount=type=secret.
+arreglo_tipico: Usa `RUN --mount=type=secret` para secretos de build y variables de la plataforma en runtime.
+version_desde: 0.1.0

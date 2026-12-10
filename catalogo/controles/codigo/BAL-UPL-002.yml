@@ -1,0 +1,45 @@
+id: BAL-UPL-002
+titulo: Archivos guardados y servidos de forma segura
+frente: codigo
+descripcion: Los archivos se guardan con nombre generado, fuera del directorio público o en un bucket
+  privado, y se descargan con autorización (URL firmada de vida corta o handler que verifica dueño).
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-5.3.1
+  - v5.0.0-5.3.2
+  - v5.0.0-5.4.1
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-22
+  - CWE-552
+evidencia_cumple: El agente pide el archivo de otro usuario y una ruta con ../ y ambos fallan.
+arreglo_tipico: Guarda con un UUID como nombre, en bucket privado, y entrega con URL firmada tras verificar
+  dueño.
+version_desde: 0.1.0

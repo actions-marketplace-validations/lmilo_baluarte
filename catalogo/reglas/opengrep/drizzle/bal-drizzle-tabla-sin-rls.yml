@@ -1,0 +1,44 @@
+rules:
+  - id: bal-drizzle-tabla-sin-rls
+    # Qué detecta: en un archivo de esquema que YA usa RLS (alguna tabla con pgPolicy o
+    # .enableRLS()), otra tabla declarada con pgTable sin políticas ni .enableRLS(). Es el olvido
+    # típico al agregar una tabla nueva a un esquema con RLS.
+    # Qué NO detecta: esquemas repartidos en varios archivos donde este archivo no tiene ninguna
+    # política (la regla no ve otros archivos; el chequeo del catálogo de Postgres, BAL-DATA-001,
+    # sí lo ve en la BD), RLS habilitado por migración SQL a mano, ni tablas que no necesitan RLS
+    # porque no se exponen (catálogos públicos): esas son falsos positivos que el agente descarta.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      Esta tabla no habilita RLS ni define políticas, pero el esquema sí usa RLS en otras tablas.
+      Agrega .enableRLS() y sus pgPolicy, o documenta por qué no expone datos por usuario/tenant.
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              $A = pgTable(..., ($X) => [..., pgPolicy(...), ...])
+              ...
+          - pattern-inside: |
+              $A = pgTable(..., ($X) => ({..., $P: pgPolicy(...), ...}))
+              ...
+          - pattern-inside: |
+              $A = pgTable(...).enableRLS()
+              ...
+          - pattern-inside: |
+              ...
+              $A = pgTable(..., ($X) => [..., pgPolicy(...), ...])
+          - pattern-inside: |
+              ...
+              $A = pgTable(..., ($X) => ({..., $P: pgPolicy(...), ...}))
+          - pattern-inside: |
+              ...
+              $A = pgTable(...).enableRLS()
+      - pattern: $T = pgTable($NOMBRE, ...)
+      - pattern-not: $T = pgTable(..., ($Y) => [..., pgPolicy(...), ...])
+      - pattern-not: "$T = pgTable(..., ($Y) => ({..., $Q: pgPolicy(...), ...}))"
+      - pattern-not-inside: $T = pgTable(...).enableRLS()
+      - focus-metavariable: $NOMBRE
+    metadata:
+      baluarte-controles: [BAL-DATA-007]
+      baluarte-severidad: media
+      cwe: ["CWE-862: Missing Authorization"]
+      confidence: MEDIUM

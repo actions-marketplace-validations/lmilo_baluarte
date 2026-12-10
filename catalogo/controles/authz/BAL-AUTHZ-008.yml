@@ -1,0 +1,43 @@
+id: BAL-AUTHZ-008
+titulo: Webhooks entrantes verifican firma y evitan repetición
+frente: authz
+descripcion: Las rutas que reciben webhooks (pagos, correo, GitHub) validan la firma del proveedor con
+  comparación constante y rechazan eventos viejos o repetidos.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-4.1.5
+  top10:
+  - A08:2025
+  cwe:
+  - CWE-345
+  - CWE-294
+evidencia_cumple: El agente manda un webhook sin firma o con firma inválida y recibe 401.
+arreglo_tipico: Usa el verificador del SDK del proveedor sobre el cuerpo crudo y guarda el id del evento
+  para no procesarlo dos veces.
+version_desde: 0.1.0

@@ -1,0 +1,30 @@
+id: BAL-DJ-001
+titulo: Django sin DEBUG en producción y con SECRET_KEY fuera del código
+frente: codigo
+descripcion: DEBUG está apagado por defecto, SECRET_KEY viene del entorno y ALLOWED_HOSTS lista dominios
+  concretos.
+stacks:
+- django
+- drf
+aplica_si:
+  stacks:
+  - django
+  - drf
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-django-debug-true
+- agente: modelo-amenazas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.4.2
+  - v5.0.0-13.3.1
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-489
+  - CWE-798
+evidencia_cumple: La regla no marca DEBUG activo y el agente revisa SECRET_KEY y ALLOWED_HOSTS.
+arreglo_tipico: Lee DEBUG y SECRET_KEY del entorno sin valores por defecto inseguros.
+version_desde: 0.1.0

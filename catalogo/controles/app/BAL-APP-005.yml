@@ -1,0 +1,47 @@
+id: BAL-APP-005
+titulo: Sin archivos sensibles expuestos
+frente: app
+descripcion: No se sirven /.git, /.env, copias de respaldo, volcados SQL, source maps de producción ni
+  listados de directorio.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+metodo:
+- cli: app-pasivo
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.4.1
+  - v5.0.0-13.4.3
+  - v5.0.0-13.4.7
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-527
+  - CWE-538
+  - CWE-548
+  - CWE-540
+evidencia_cumple: app-pasivo pide la lista de rutas sensibles y todas responden 404 o 403 sin contenido.
+arreglo_tipico: Excluye esos archivos del despliegue (publish dir, .dockerignore), desactiva sourcemap
+  en el build de producción y el listado de directorios.
+version_desde: 0.1.0

@@ -1,0 +1,30 @@
+id: BAL-DATA-009
+titulo: Sin credenciales por defecto ni datos reales en semillas y migraciones
+frente: datos
+descripcion: Los seeds y migraciones no crean usuarios con contraseñas conocidas en producción ni traen
+  datos reales de personas.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- agente: postgres-rls
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-13.2.3
+  - v5.0.0-6.3.2
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-1393
+  - CWE-798
+evidencia_cumple: 'El agente revisa seeds y migraciones: usuarios de prueba solo en desarrollo y con datos
+  ficticios.'
+arreglo_tipico: Separa el seed de desarrollo, genera la contraseña del admin inicial y obliga a cambiarla.
+version_desde: 0.1.0

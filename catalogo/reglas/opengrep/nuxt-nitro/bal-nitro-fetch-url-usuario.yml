@@ -1,0 +1,50 @@
+rules:
+  - id: bal-nitro-fetch-url-usuario
+    # Qué detecta: SSRF en el servidor. Un valor de la petición (query, parámetro, cuerpo, cabecera)
+    # llega a la URL de $fetch / fetch / ofetch / axios / got ejecutados en server/.
+    # Para bajar falsos positivos NO marca URLs cuyo host ya está fijo en el código
+    # (`https://api.proveedor.com/items/${id}`) ni rutas relativas internas ('/api/...'): ahí el
+    # usuario controla solo el path, que es un riesgo menor que revisa el agente.
+    # Qué NO detecta: la URL guardada antes en la BD y leída después (SSRF de segundo orden),
+    # webhooks configurables por el usuario, ni redirecciones que el cliente HTTP sigue solo.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      El servidor hace una petición a una URL que controla el usuario (SSRF). Valida contra una
+      lista blanca de hosts, resuelve el DNS y rechaza IPs privadas, de loopback y de metadatos
+      (169.254.169.254), y desactiva el seguimiento de redirecciones.
+    paths:
+      include: ["**/server/**"]
+    mode: taint
+    pattern-sources:
+      - pattern: getQuery(...)
+      - pattern: getRouterParam(...)
+      - pattern: getRouterParams(...)
+      - pattern: readBody(...)
+      - pattern: readValidatedBody(...)
+      - pattern: getHeader(...)
+    pattern-sanitizers:
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(allow|permit|safe|segur|valid|whitelist|listaBlanca).*
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern-inside: $fetch($URL, ...)
+              - pattern-inside: $fetch.raw($URL, ...)
+              - pattern-inside: fetch($URL, ...)
+              - pattern-inside: ofetch($URL, ...)
+              - pattern-inside: axios($URL, ...)
+              - pattern-inside: axios.$M($URL, ...)
+              - pattern-inside: got($URL, ...)
+          - focus-metavariable: $URL
+          - metavariable-regex:
+              metavariable: $URL
+              regex: ^(?![`'"](https?://[^/$`'"{]+/|/))
+    metadata:
+      baluarte-controles: [BAL-SSRF-001]
+      baluarte-severidad: alta
+      cwe: ["CWE-918: Server-Side Request Forgery (SSRF)"]
+      confidence: MEDIUM

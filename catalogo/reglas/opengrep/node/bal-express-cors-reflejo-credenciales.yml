@@ -1,0 +1,24 @@
+rules:
+  - id: bal-express-cors-reflejo-credenciales
+    # Qué detecta: el middleware cors() (Express, Fastify, Hono) configurado para reflejar cualquier
+    # origen (origin: true, origin: '*' o una función que siempre acepta) junto con credentials: true.
+    # Cualquier sitio puede hacer peticiones con la cookie de tus usuarios y leer la respuesta.
+    # Qué NO detecta: listas blancas mal escritas (regex sin anclar, endsWith('ejemplo.com')); el
+    # chequeo de la app corriendo (BAL-APP-003) prueba con un Origin ajeno.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      CORS refleja cualquier origen con credenciales. Usa una lista fija de orígenes permitidos.
+    pattern-either:
+      - pattern: "cors({..., origin: true, ..., credentials: true, ...})"
+      - pattern: "cors({..., credentials: true, ..., origin: true, ...})"
+      - pattern: "cors({..., origin: '*', ..., credentials: true, ...})"
+      - pattern: "cors({..., credentials: true, ..., origin: '*', ...})"
+      - pattern: "cors({..., origin: ($O, $CB) => $CB(null, true), ..., credentials: true, ...})"
+      - pattern: "cors({..., origin: ($O) => $O, ..., credentials: true, ...})"
+      - pattern: "$APP.register($CORS, {..., origin: true, ..., credentials: true, ...})"
+    metadata:
+      baluarte-controles: [BAL-APP-003]
+      baluarte-severidad: alta
+      cwe: ["CWE-942: Permissive Cross-domain Policy with Untrusted Domains"]
+      confidence: HIGH

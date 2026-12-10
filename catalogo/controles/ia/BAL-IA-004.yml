@@ -1,0 +1,26 @@
+id: BAL-IA-004
+titulo: Herramientas del agente con permisos mínimos y confirmación
+frente: ia
+descripcion: Cada herramienta del agente hace solo lo que necesita, con las credenciales del usuario y
+  no con una de servicio, y las acciones destructivas o con dinero piden confirmación humana.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  llm:
+  - LLM03:2026
+  agentic:
+  - ASI02:2026
+  - ASI03:2026
+  cwe:
+  - CWE-250
+evidencia_cumple: El agente lista herramientas, permisos y puntos de confirmación.
+arreglo_tipico: Divide herramientas amplias en operaciones acotadas y agrega aprobación humana a las sensibles.
+version_desde: 0.1.0

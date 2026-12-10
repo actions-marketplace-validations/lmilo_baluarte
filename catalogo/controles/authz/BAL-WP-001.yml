@@ -1,0 +1,28 @@
+id: BAL-WP-001
+titulo: Acciones del plugin con capacidad y nonce
+frente: authz
+descripcion: Las rutas REST que escriben tienen permission_callback con current_user_can, y las acciones
+  admin-ajax verifican nonce y capacidad.
+stacks:
+- wordpress-plugin
+aplica_si:
+  stacks:
+  - wordpress-plugin
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-wp-rest-escritura-publica
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.1
+  - v5.0.0-3.5.1
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-862
+  - CWE-352
+evidencia_cumple: La regla no marca rutas de escritura públicas y el agente revisa los hooks wp_ajax_.
+arreglo_tipico: Usa current_user_can() en permission_callback y check_ajax_referer() en AJAX.
+version_desde: 0.1.0

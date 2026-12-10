@@ -1,0 +1,40 @@
+rules:
+  - id: bal-jwt-alg-none
+    # Qué detecta (jsonwebtoken y jose): firmar o aceptar tokens con algoritmo 'none', verificar
+    # con secreto vacío/null, o usar jwt.decode() (que NO verifica la firma) y luego tomar
+    # decisiones con su resultado dentro del mismo bloque (.sub, .role, .userId, .tenantId).
+    # Qué NO detecta: verificaciones sin lista de algoritmos (algorithms: [...]) con llaves
+    # públicas RSA (confusión de algoritmo): el agente lo revisa; ni falta de validación de exp/aud.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      El JWT se acepta sin verificar la firma (alg none, secreto vacío o jwt.decode). Usa
+      jwt.verify / jwtVerify con secreto fuerte y una lista explícita de algoritmos.
+    pattern-either:
+      - pattern: "$JWT.sign($P, $K, {..., algorithm: 'none', ...})"
+      - pattern: "$JWT.verify($T, $K, {..., algorithms: [..., 'none', ...], ...})"
+      - pattern: $JWT.verify($T, null, ...)
+      - pattern: $JWT.verify($T, undefined, ...)
+      - pattern: $JWT.verify($T, "", ...)
+      - pattern: new UnsecuredJWT(...)
+      - pattern: UnsecuredJWT.decode(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $D = jwt.decode(...)
+                  ...
+              - pattern-inside: |
+                  $D = jsonwebtoken.decode(...)
+                  ...
+              - pattern-inside: |
+                  $D = decodeJwt(...)
+                  ...
+          - pattern: $D.$CLAIM
+          - metavariable-regex:
+              metavariable: $CLAIM
+              regex: ^(sub|role|roles|rol|userId|user_id|uid|tenantId|tenant_id|isAdmin|admin|permissions|scope)$
+    metadata:
+      baluarte-controles: [BAL-AUTH-006]
+      baluarte-severidad: alta
+      cwe: ["CWE-347: Improper Verification of Cryptographic Signature"]
+      confidence: MEDIUM

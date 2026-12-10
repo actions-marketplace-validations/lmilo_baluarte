@@ -1,0 +1,30 @@
+id: BAL-DATA-008
+titulo: Contexto de RLS fijado por transacción, no por conexión del pool
+frente: datos
+descripcion: Si las políticas leen current_setting('app.tenant') o similar, la app lo fija con set_config(...,
+  true) / SET LOCAL dentro de la misma transacción. Fijarlo a nivel de sesión deja el tenant anterior
+  pegado a la conexión que reutiliza el pool.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- agente: postgres-rls
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.4.1
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-488
+evidencia_cumple: El agente confirma que cada consulta protegida corre dentro de una transacción que fija
+  el contexto.
+arreglo_tipico: Envuelve las consultas en db.transaction y llama set_config('app.tenant', $1, true) al
+  inicio.
+version_desde: 0.1.0

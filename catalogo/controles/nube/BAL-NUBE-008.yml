@@ -1,0 +1,23 @@
+id: BAL-NUBE-008
+titulo: Previews protegidas cuando muestran datos
+frente: nube
+descripcion: Si una preview carga datos reales o de clientes, exige autenticación de la plataforma (Vercel
+  Deployment Protection, contraseña de Netlify).
+stacks:
+- netlify
+- vercel
+aplica_si:
+  stacks:
+  - netlify
+  - vercel
+metodo:
+- agente: nube-cuentas
+severidad_base: media
+mapeo:
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-668
+evidencia_cumple: El agente confirma la protección activa en la cuenta.
+arreglo_tipico: Activa la protección de previews en la plataforma.
+version_desde: 0.1.0

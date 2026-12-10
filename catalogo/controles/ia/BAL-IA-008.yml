@@ -1,0 +1,23 @@
+id: BAL-IA-008
+titulo: Prompt de sistema sin secretos ni reglas de autorización
+frente: ia
+descripcion: 'El prompt de sistema no contiene llaves, datos internos ni reglas de acceso: cualquiera
+  puede llegar a extraerlo. La autorización vive en el código.'
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: media
+mapeo:
+  llm:
+  - LLM08:2026
+  cwe:
+  - CWE-200
+evidencia_cumple: El agente revisa los prompts de sistema del repo.
+arreglo_tipico: Saca secretos y reglas de acceso del prompt y aplícalos en las herramientas.
+version_desde: 0.1.0

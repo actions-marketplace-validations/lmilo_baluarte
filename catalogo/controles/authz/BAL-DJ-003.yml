@@ -1,0 +1,27 @@
+id: BAL-DJ-003
+titulo: DRF con permisos por defecto cerrados y querysets por usuario
+frente: authz
+descripcion: DEFAULT_PERMISSION_CLASSES no es AllowAny y cada vista filtra get_queryset por el usuario
+  o tenant.
+stacks:
+- drf
+aplica_si:
+  stacks:
+  - drf
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.1
+  - v5.0.0-8.2.2
+  top10:
+  - A01:2025
+  api:
+  - API1:2023
+  cwe:
+  - CWE-862
+  - CWE-639
+evidencia_cumple: El agente revisa settings y vistas y prueba IDOR con dos usuarios.
+arreglo_tipico: Pon IsAuthenticated por defecto y filtra get_queryset por request.user.
+version_desde: 0.1.0

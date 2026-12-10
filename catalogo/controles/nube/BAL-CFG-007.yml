@@ -1,0 +1,26 @@
+id: BAL-CFG-007
+titulo: Previews de despliegue sin secretos de producción
+frente: nube
+descripcion: Los despliegues de preview y de ramas (Netlify contexts, Vercel Preview, Render previews)
+  usan credenciales y bases distintas de producción.
+stacks:
+- netlify
+- vercel
+- render
+aplica_si:
+  stacks:
+  - netlify
+  - vercel
+  - render
+metodo:
+- cli: config-plataformas
+- agente: nube-config
+severidad_base: media
+mapeo:
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-668
+evidencia_cumple: El agente confirma que las variables de preview apuntan a recursos de staging.
+arreglo_tipico: Define variables por contexto y una base de staging para previews.
+version_desde: 0.1.0

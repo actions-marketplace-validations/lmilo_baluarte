@@ -1,0 +1,46 @@
+rules:
+  - id: bal-nitro-cors-origen-reflejado
+    # Qué detecta en Nitro/h3:
+    #   1) Access-Control-Allow-Origin copiado de la cabecera Origin de la petición, sin lista
+    #      blanca: cualquier sitio lee las respuestas (con credenciales si las permite).
+    #   2) handleCors / appendCorsHeaders con origin '*' y credentials: true.
+    #   3) Access-Control-Allow-Origin '*' y Allow-Credentials 'true' en el mismo handler.
+    # Qué NO detecta: CORS en routeRules de nuxt.config, en el proxy o en la plataforma
+    # (netlify.toml, vercel.json); eso lo ve el chequeo de la app corriendo (BAL-APP-003).
+    # El reflejo condicionado por una lista (if (permitidos.includes(origin))) no se marca.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      CORS permisivo: el servidor acepta cualquier origen. Usa una lista blanca fija de orígenes y
+      no combines comodín con credenciales.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: setResponseHeader($E, "Access-Control-Allow-Origin", <... getHeader($E, "origin") ...>)
+              - pattern: setResponseHeader($E, "Access-Control-Allow-Origin", <... getRequestHeader($E, "origin") ...>)
+              - pattern: setHeader($E, "Access-Control-Allow-Origin", <... getHeader($E, "origin") ...>)
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          $O = getHeader($E, "origin")
+                          ...
+                      - pattern-inside: |
+                          $O = getRequestHeader($E, "origin")
+                          ...
+                  - pattern: setResponseHeader($E, "Access-Control-Allow-Origin", $O)
+          - pattern-not-inside: |
+              if (<... $L.includes($X) ...>) { ... }
+          - pattern-not-inside: |
+              if (<... $L.has($X) ...>) { ... }
+      - pattern: "handleCors($E, {..., origin: '*', ..., credentials: true, ...})"
+      - pattern: "appendCorsHeaders($E, {..., origin: '*', ..., credentials: true, ...})"
+      - patterns:
+          - pattern-inside: |
+              setResponseHeader($E, "Access-Control-Allow-Origin", "*")
+              ...
+          - pattern: setResponseHeader($E, "Access-Control-Allow-Credentials", "true")
+    metadata:
+      baluarte-controles: [BAL-APP-003]
+      baluarte-severidad: alta
+      cwe: ["CWE-942: Permissive Cross-domain Policy with Untrusted Domains"]
+      confidence: MEDIUM

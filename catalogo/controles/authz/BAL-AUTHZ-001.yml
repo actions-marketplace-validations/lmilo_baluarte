@@ -1,0 +1,37 @@
+id: BAL-AUTHZ-001
+titulo: Cada handler del servidor exige sesión salvo los públicos declarados
+frente: authz
+descripcion: Toda ruta de server/api y server/routes exige una sesión válida, ya sea en el handler o en
+  un middleware de servidor que la cubra. Las públicas (login, health, webhooks firmados) están listadas
+  a propósito.
+stacks:
+- nuxt-nitro
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  superficies:
+  - nitro_handlers
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-nitro-handler-sin-sesion
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.2.1
+  - v5.0.0-8.3.1
+  top10:
+  - A01:2025
+  - A07:2025
+  api:
+  - API5:2023
+  - API2:2023
+  cwe:
+  - CWE-862
+  - CWE-306
+evidencia_cumple: El agente mapea cada handler con su chequeo (propio o del middleware) y prueba sin cookie
+  que los privados responden 401.
+arreglo_tipico: Agrega `await requireUserSession(event)` al handler o un middleware de servidor que exija
+  sesión para /api con una lista blanca explícita.
+version_desde: 0.1.0

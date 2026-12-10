@@ -1,0 +1,33 @@
+id: BAL-DATA-005
+titulo: Conexión a la base de datos con TLS verificado
+frente: datos
+descripcion: Fuera de local, la app se conecta a Postgres con TLS y valida el certificado. Sin TLS, las
+  credenciales y los datos viajan en claro.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- cli: pg-catalogo
+- herramienta: opengrep
+  reglas:
+  - bal-pg-tls-desactivado
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-12.3.1
+  - v5.0.0-12.3.2
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-319
+  - CWE-295
+evidencia_cumple: pg-catalogo ve ssl=true en pg_stat_ssl para la sesión de la app; ninguna config con
+  TLS apagado.
+arreglo_tipico: 'Usa sslmode=verify-full (o ssl: true) y quita rejectUnauthorized: false.'
+version_desde: 0.1.0

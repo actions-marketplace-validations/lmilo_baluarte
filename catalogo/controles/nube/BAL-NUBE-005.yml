@@ -1,0 +1,33 @@
+id: BAL-NUBE-005
+titulo: Buckets privados por defecto
+frente: nube
+descripcion: Los buckets de R2, S3 o Supabase Storage con archivos de usuarios no son públicos ni listables;
+  el acceso es por URL firmada.
+stacks:
+- render
+- netlify
+- vercel
+- cloudflare-workers
+- supabase
+- github-actions
+aplica_si:
+  stacks:
+  - render
+  - netlify
+  - vercel
+  - cloudflare-workers
+  - supabase
+  - github-actions
+metodo:
+- agente: nube-cuentas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.4.3
+  top10:
+  - A01:2025
+  cwe:
+  - CWE-552
+evidencia_cumple: El agente revisa la configuración de acceso público de cada bucket.
+arreglo_tipico: Desactiva el acceso público y entrega archivos con URLs firmadas de vida corta.
+version_desde: 0.1.0

@@ -1,0 +1,24 @@
+id: BAL-CFG-005
+titulo: vercel.json sin CORS comodín y con cabeceras de seguridad
+frente: nube
+descripcion: 'Las cabeceras declaradas en vercel.json no ponen Access-Control-Allow-Origin: * en rutas
+  con sesión e incluyen las cabeceras de seguridad básicas.'
+stacks:
+- vercel
+aplica_si:
+  stacks:
+  - vercel
+metodo:
+- cli: config-plataformas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-3.4.2
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-942
+  - CWE-693
+evidencia_cumple: Ningún ACAO comodín en rutas de API; cabeceras de seguridad presentes.
+arreglo_tipico: Quita el comodín y maneja CORS en la función con una lista de orígenes.
+version_desde: 0.1.0

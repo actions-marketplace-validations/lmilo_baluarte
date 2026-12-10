@@ -1,0 +1,21 @@
+id: BAL-EXPO-003
+titulo: Tráfico solo por HTTPS
+frente: movil
+descripcion: La app no habilita tráfico en claro (usesCleartextTraffic, NSAllowsArbitraryLoads) fuera
+  de desarrollo.
+stacks:
+- expo
+aplica_si:
+  stacks:
+  - expo
+metodo:
+- agente: nube-config
+severidad_base: media
+mapeo:
+  masvs:
+  - MASVS-NETWORK-1
+  cwe:
+  - CWE-319
+evidencia_cumple: El agente revisa app.json, plugins de configuración y el manifiesto generado.
+arreglo_tipico: Quita las excepciones de tráfico en claro del build de producción.
+version_desde: 0.1.0

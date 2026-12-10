@@ -1,0 +1,42 @@
+rules:
+  - id: bal-eval-dinamico
+    # Qué detecta: ejecución de código construido en tiempo de ejecución: eval(x), new Function(...)
+    # con argumentos no literales, vm.runInNewContext / runInThisContext / new vm.Script con datos,
+    # y setTimeout/setInterval con un string dinámico.
+    # Qué NO detecta: el origen del dato (el agente confirma si llega del usuario o del modelo de
+    # IA); require() o import() dinámicos con rutas del usuario.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Ejecución dinámica de código. Si el texto puede venir de un usuario, de la BD o de un modelo
+      de IA, es ejecución remota de código. Reemplázalo por un intérprete acotado o una tabla de
+      funciones permitidas.
+    pattern-either:
+      - patterns:
+          - pattern: eval($X)
+          - pattern-not: eval("...")
+      - patterns:
+          - pattern: new Function(..., $X)
+          - pattern-not: new Function(..., "...")
+      - patterns:
+          - pattern: Function(..., $X)
+          - pattern-not: Function(..., "...")
+      - patterns:
+          - pattern-either:
+              - pattern: $VM.runInNewContext($X, ...)
+              - pattern: $VM.runInThisContext($X, ...)
+              - pattern: $VM.runInContext($X, ...)
+              - pattern: new $VM.Script($X, ...)
+          - pattern-not: $VM.$F("...", ...)
+          - pattern-not: new $VM.Script("...", ...)
+          - metavariable-regex:
+              metavariable: $VM
+              regex: ^(vm|nodeVm)$
+      - pattern: setTimeout(`...${$X}...`, ...)
+      - pattern: setInterval(`...${$X}...`, ...)
+      - pattern: setTimeout("..." + $X, ...)
+    metadata:
+      baluarte-controles: [BAL-INJ-001]
+      baluarte-severidad: alta
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      confidence: HIGH

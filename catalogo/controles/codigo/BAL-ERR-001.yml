@@ -1,0 +1,43 @@
+id: BAL-ERR-001
+titulo: El manejo de errores falla cerrado
+frente: codigo
+descripcion: Un catch no deja seguir una operación cuya validación o autorización falló, ni devuelve éxito
+  por defecto.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- django
+- drf
+- fastapi
+- laravel
+- wordpress-plugin
+- cloudflare-workers
+- supabase
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - django
+  - drf
+  - fastapi
+  - laravel
+  - wordpress-plugin
+  - cloudflare-workers
+  - supabase
+metodo:
+- agente: logica-negocio
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-16.5.3
+  top10:
+  - A10:2025
+  cwe:
+  - CWE-636
+  - CWE-755
+evidencia_cumple: El agente revisa los try/catch alrededor de chequeos de seguridad y ninguno continúa
+  tras el error.
+arreglo_tipico: En el catch, aborta con error y no con un valor por defecto permisivo.
+version_desde: 0.1.0

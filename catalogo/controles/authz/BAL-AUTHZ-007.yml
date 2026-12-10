@@ -1,0 +1,31 @@
+id: BAL-AUTHZ-007
+titulo: La autorización no depende del cliente
+frente: authz
+descripcion: Ocultar botones, el middleware de rutas de Nuxt o los guards del frontend no son control
+  de acceso. Todo lo que el cliente puede saltarse se vuelve a verificar en el servidor.
+stacks:
+- nuxt-nitro
+- nextjs
+- vite-react
+- expo
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - vite-react
+  - expo
+metodo:
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-8.3.1
+  - v5.0.0-2.2.2
+  top10:
+  - A01:2025
+  - A06:2025
+  cwe:
+  - CWE-602
+evidencia_cumple: El agente llama directo a la API lo que la UI oculta y recibe 403.
+arreglo_tipico: Replica en el handler del servidor cada regla que hoy vive en el frontend.
+version_desde: 0.1.0

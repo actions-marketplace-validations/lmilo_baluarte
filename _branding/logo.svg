@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="t">
+  <title id="t">baluarte</title>
+  <!-- Planta de un baluarte: dos caras que se encuentran en el ángulo saliente, dos flancos y la
+       cortina (muro) que lo une al resto; los extremos que suben son los flancos de los baluartes
+       vecinos. La línea interior calada es el parapeto. -->
+  <path d="M1.5 31V39.5H46.5V31" fill="none" stroke="#1C1B18" stroke-width="3"/>
+  <path d="M11 41V30L24 10L37 30V41Z" fill="#1C1B18"/>
+  <path d="M15 38V31.2L24 17.4L33 31.2V38" fill="none" stroke="#FAF8F3" stroke-width="2"/>
+</svg>

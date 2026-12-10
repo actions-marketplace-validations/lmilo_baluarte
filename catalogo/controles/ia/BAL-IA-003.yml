@@ -1,0 +1,29 @@
+id: BAL-IA-003
+titulo: La salida del modelo no llega a sinks peligrosos
+frente: ia
+descripcion: La respuesta del modelo no se ejecuta como código, SQL, comando, HTML ni URL sin validación
+  estricta.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-llm-salida-a-sink
+- agente: ia-agentes
+severidad_base: critica
+mapeo:
+  llm:
+  - LLM10:2026
+  agentic:
+  - ASI05:2026
+  cwe:
+  - CWE-1426
+  - CWE-94
+evidencia_cumple: La regla no marca flujos de la salida del modelo a sinks y el agente revisa las herramientas.
+arreglo_tipico: Valida la salida con un esquema, usa listas blancas y renderiza como texto.
+version_desde: 0.1.0

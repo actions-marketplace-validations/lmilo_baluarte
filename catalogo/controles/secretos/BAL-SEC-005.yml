@@ -1,0 +1,45 @@
+id: BAL-SEC-005
+titulo: Secretos de firma de sesión y JWT fuertes y fuera del código
+frente: secretos
+descripcion: El secreto que firma sesiones o JWT viene del entorno, tiene al menos 32 bytes aleatorios
+  y no tiene valor por defecto en el código. Con el secreto, cualquiera fabrica sesiones de admin.
+stacks:
+- nuxt-nitro
+- nextjs
+- node-http
+- cloudflare-workers
+- django
+- drf
+- fastapi
+- laravel
+aplica_si:
+  stacks:
+  - nuxt-nitro
+  - nextjs
+  - node-http
+  - cloudflare-workers
+  - django
+  - drf
+  - fastapi
+  - laravel
+metodo:
+- herramienta: opengrep
+  reglas:
+  - bal-jwt-secreto-literal
+- agente: authz-idor
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  - v5.0.0-11.2.3
+  - v5.0.0-9.1.3
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-798
+  - CWE-321
+evidencia_cumple: Ningún secreto de firma literal ni con valor por defecto; el agente revisa longitud
+  y origen.
+arreglo_tipico: Genera el secreto con `openssl rand -base64 48`, guárdalo en la plataforma y quita el
+  `|| 'dev'` del código.
+version_desde: 0.1.0

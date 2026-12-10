@@ -1,0 +1,24 @@
+id: BAL-IA-012
+titulo: Llave del proveedor de IA solo en el servidor y endpoint protegido
+frente: ia
+descripcion: La llave del proveedor del modelo vive en el servidor y el endpoint que llama al modelo exige
+  sesión y límites, para que nadie use tu cuota como proxy gratis.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  llm:
+  - LLM06:2026
+  cwe:
+  - CWE-798
+  - CWE-306
+evidencia_cumple: El agente llama el endpoint sin sesión y falla; no hay llaves en el cliente.
+arreglo_tipico: Mueve la llamada al servidor, exige sesión y aplica rate limiting.
+version_desde: 0.1.0

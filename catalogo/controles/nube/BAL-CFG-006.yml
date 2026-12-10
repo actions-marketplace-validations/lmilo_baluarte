@@ -1,0 +1,24 @@
+id: BAL-CFG-006
+titulo: Secretos de Workers fuera de wrangler y entornos públicos acotados
+frente: nube
+descripcion: wrangler.toml/json no guarda secretos en [vars] (van con wrangler secret) y workers_dev o
+  las previews no exponen versiones sin protección.
+stacks:
+- cloudflare-workers
+aplica_si:
+  stacks:
+  - cloudflare-workers
+metodo:
+- cli: config-plataformas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-13.3.1
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-798
+  - CWE-200
+evidencia_cumple: Ninguna var con nombre de secreto; workers_dev desactivado si no se usa.
+arreglo_tipico: Mueve el valor a `wrangler secret put` y pon workers_dev = false.
+version_desde: 0.1.0

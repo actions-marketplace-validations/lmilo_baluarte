@@ -1,0 +1,24 @@
+id: BAL-DOCKER-005
+titulo: Servicios de compose no expuestos de más
+frente: infra
+descripcion: Bases de datos, Redis y paneles no publican puertos en 0.0.0.0 ni usan credenciales por defecto;
+  en desarrollo se enlazan a 127.0.0.1.
+stacks:
+- docker
+aplica_si:
+  stacks:
+  - docker
+metodo:
+- agente: nube-config
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-13.2.3
+  top10:
+  - A02:2025
+  cwe:
+  - CWE-668
+  - CWE-1393
+evidencia_cumple: Puertos de servicios internos ausentes o ligados a 127.0.0.1; sin contraseñas por defecto.
+arreglo_tipico: Cambia `"5432:5432"` por `"127.0.0.1:5432:5432"` o quita el puerto y usa la red interna.
+version_desde: 0.1.0

@@ -1,0 +1,25 @@
+rules:
+  - id: bal-nitro-error-stack
+    # Qué detecta: el stack de un error (err.stack) que se devuelve al cliente: en el return de un
+    # handler, dentro de createError({ data / message / statusMessage }) o con send().
+    # Qué NO detecta: err.message de la BD devuelto tal cual (puede filtrar nombres de tablas; lo
+    # revisa el chequeo de la app corriendo, BAL-APP-004), ni el modo dev de Nuxt mostrando stacks.
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      El stack del error llega al cliente y expone rutas, versiones y lógica interna. Registra el
+      detalle en el servidor y devuelve un mensaje genérico con un id de correlación.
+    pattern-either:
+      - pattern: "return {..., $K: $ERR.stack, ...}"
+      - pattern: return $ERR.stack
+      - pattern: "createError({..., data: <... $ERR.stack ...>, ...})"
+      - pattern: "createError({..., message: <... $ERR.stack ...>, ...})"
+      - pattern: "createError({..., statusMessage: <... $ERR.stack ...>, ...})"
+      - pattern: send($EV, <... $ERR.stack ...>, ...)
+      - pattern: $RES.json(<... $ERR.stack ...>)
+      - pattern: $RES.send(<... $ERR.stack ...>)
+    metadata:
+      baluarte-controles: [BAL-APP-004]
+      baluarte-severidad: media
+      cwe: ["CWE-209: Generation of Error Message Containing Sensitive Information"]
+      confidence: HIGH

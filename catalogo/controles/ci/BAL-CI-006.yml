@@ -1,0 +1,22 @@
+id: BAL-CI-006
+titulo: Secretos de CI con alcance mínimo y despliegues protegidos
+frente: ci
+descripcion: 'Los secretos de despliegue viven en environments con reglas de protección; actions/checkout
+  usa persist-credentials: false; se prefiere OIDC a tokens de larga vida.'
+stacks:
+- github-actions
+aplica_si:
+  stacks:
+  - github-actions
+metodo:
+- agente: cadena-suministro
+severidad_base: media
+mapeo:
+  top10:
+  - A08:2025
+  cwe:
+  - CWE-522
+evidencia_cumple: Workflows de despliegue usan environment protegido y no persisten credenciales.
+arreglo_tipico: 'Crea un environment `produccion` con revisores, mueve ahí los secretos y agrega persist-credentials:
+  false al checkout.'
+version_desde: 0.1.0

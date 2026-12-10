@@ -1,0 +1,53 @@
+rules:
+  - id: bal-llm-salida-a-sink
+    # Qué detecta: la respuesta de un modelo (OpenAI chat/responses, Anthropic messages, Vercel AI
+    # SDK generateText/generateObject, LangChain invoke) que llega sin validar a un sink peligroso:
+    # eval / new Function, exec de child_process, SQL crudo (sql.raw, db.execute, query),
+    # innerHTML / dangerouslySetInnerHTML, o la URL de un fetch del servidor.
+    # La salida del modelo es tan poco confiable como la entrada más hostil que leyó
+    # (inyección de prompt indirecta): tratarla como código o como URL es ejecución remota o SSRF.
+    # Qué NO detecta: la salida que pasa por herramientas (tool calls) ejecutadas por el framework,
+    # ni el render de Markdown con imágenes remotas (exfiltración): eso lo revisa el agente ia-agentes.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      La salida del modelo llega sin validar a un sink peligroso. Trátala como entrada de un
+      usuario hostil: valida con un esquema, usa listas blancas y nunca la ejecutes como código,
+      SQL, HTML o URL.
+    mode: taint
+    pattern-sources:
+      - pattern: $C.chat.completions.create(...)
+      - pattern: $C.responses.create(...)
+      - pattern: $C.messages.create(...)
+      - pattern: generateText(...)
+      - pattern: generateObject(...)
+      - pattern: $MODEL.invoke(...)
+    pattern-sanitizers:
+      - pattern: $SCHEMA.parse(...)
+      - pattern: $SCHEMA.safeParse(...)
+      - pattern: DOMPurify.sanitize(...)
+      - pattern: $P.sanitize(...)
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: exec($X, ...)
+              - pattern-inside: execSync($X, ...)
+              - pattern-inside: sql.raw($X)
+              - pattern-inside: $DB.execute($X)
+              - pattern-inside: $DB.query($X, ...)
+              - pattern-inside: $fetch($X, ...)
+              - pattern-inside: fetch($X, ...)
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-inside: $EL.innerHTML = $X
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-inside: "<$E dangerouslySetInnerHTML={{__html: $X}} />"
+          - focus-metavariable: $X
+    metadata:
+      baluarte-controles: [BAL-IA-003]
+      baluarte-severidad: alta
+      cwe: ["CWE-94: Improper Control of Generation of Code ('Code Injection')", "CWE-1426: Improper Validation of Generative AI Output"]
+      confidence: MEDIUM

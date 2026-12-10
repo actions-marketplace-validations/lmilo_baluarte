@@ -1,0 +1,29 @@
+id: BAL-DATA-010
+titulo: Datos sensibles minimizados o cifrados en reposo
+frente: datos
+descripcion: Tokens de terceros, documentos de identidad y datos de salud se guardan solo si hacen falta
+  y, cuando aplica, cifrados a nivel de aplicación con llave fuera de la BD.
+stacks:
+- postgres
+- supabase
+- drizzle
+aplica_si:
+  stacks:
+  - postgres
+  - supabase
+  - drizzle
+metodo:
+- agente: modelo-amenazas
+severidad_base: media
+mapeo:
+  asvs:
+  - v5.0.0-14.2.4
+  - v5.0.0-11.3.2
+  top10:
+  - A04:2025
+  cwe:
+  - CWE-312
+evidencia_cumple: El modelo de amenazas lista los datos sensibles y su protección; ninguno sin justificar.
+arreglo_tipico: Cifra con AES-GCM (llave en la plataforma) los campos que no necesitas consultar y borra
+  lo que ya no usas.
+version_desde: 0.1.0

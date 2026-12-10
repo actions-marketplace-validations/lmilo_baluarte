@@ -1,0 +1,24 @@
+id: BAL-IA-010
+titulo: Recuperación (RAG) con autorización por documento
+frente: ia
+descripcion: La búsqueda vectorial filtra por usuario o tenant antes de pasar documentos al modelo.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: alta
+mapeo:
+  llm:
+  - LLM09:2026
+  api:
+  - API1:2023
+  cwe:
+  - CWE-639
+evidencia_cumple: El agente consulta como un usuario y no recibe fragmentos de otro tenant.
+arreglo_tipico: Guarda tenant y permisos como metadatos y filtra en la consulta al vector store.
+version_desde: 0.1.0

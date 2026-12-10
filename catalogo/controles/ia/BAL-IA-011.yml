@@ -1,0 +1,23 @@
+id: BAL-IA-011
+titulo: Memoria del agente aislada y no envenenable
+frente: ia
+descripcion: La memoria persistente del agente está aislada por usuario y no guarda instrucciones tomadas
+  de contenido externo sin revisión.
+stacks:
+- llm
+- mcp
+aplica_si:
+  stacks:
+  - llm
+  - mcp
+metodo:
+- agente: ia-agentes
+severidad_base: media
+mapeo:
+  agentic:
+  - ASI06:2026
+  llm:
+  - LLM05:2026
+evidencia_cumple: El agente intenta sembrar una instrucción en memoria desde contenido externo.
+arreglo_tipico: Separa memorias por usuario y guarda solo hechos validados, no instrucciones.
+version_desde: 0.1.0

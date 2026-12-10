@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "baluarte",
+  "description": "AI security advisor that audits ONLY your own projects: deterministic scanners + domain agents + adversarial verification, with per-control coverage (ASVS 5.0, OWASP Top 10:2025, API, LLM and Agentic Top 10 2026) and CVSS 4.0. / Asesor de seguridad con IA que audita SOLO tus propios proyectos.",
+  "version": "0.1.0",
+  "author": { "name": "lmilo", "url": "https://github.com/lmilo" },
+  "homepage": "https://github.com/lmilo/baluarte",
+  "repository": "https://github.com/lmilo/baluarte",
+  "license": "Apache-2.0",
+  "keywords": ["security", "seguridad", "audit", "owasp", "asvs", "idor", "rls", "postgres", "nuxt", "drizzle", "llm-security", "mcp"]
+}

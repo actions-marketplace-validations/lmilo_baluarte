@@ -1,0 +1,28 @@
+{
+  "name": "facturin",
+  "private": true,
+  "type": "module",
+  "version": "0.3.1",
+  "scripts": {
+    "dev": "nuxt dev --port 3010",
+    "build": "nuxt build",
+    "preview": "PORT=3010 node .output/server/index.mjs",
+    "env:init": "node scripts/gen-env.mjs",
+    "db:up": "node scripts/gen-env.mjs && docker compose up -d --wait",
+    "db:setup": "node scripts/gen-env.mjs && node --env-file=.env scripts/db-setup.mjs",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "axios": "0.21.1",
+    "drizzle-orm": "0.45.4",
+    "nuxt": "4.7.1",
+    "nuxt-auth-utils": "0.6.4",
+    "postgres": "4.3.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11",
+    "typescript": "^5.7.0"
+  }
+}

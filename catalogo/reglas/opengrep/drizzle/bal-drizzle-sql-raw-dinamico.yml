@@ -1,0 +1,29 @@
+rules:
+  - id: bal-drizzle-sql-raw-dinamico
+    # Qué detecta: sql.raw() de Drizzle con un texto armado en tiempo de ejecución: template con
+    # ${...}, concatenación con + o una variable en minúscula. sql.raw no parametriza: lo que
+    # entra se ejecuta como SQL.
+    # No marca: sql.raw('literal'), sql.raw(CONSTANTE_EN_MAYUSCULAS) ni sql`... ${valor}` (este
+    # último sí parametriza y es la forma correcta).
+    # Qué NO detecta: el texto armado en otra función (sql.raw(construirOrden(x))) ni sql.identifier
+    # con nombres de columna del usuario; para ordenamientos dinámicos el agente revisa que haya
+    # lista blanca.
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      sql.raw() con texto dinámico: inyección SQL si alguna parte viene del usuario. Usa
+      sql`... ${valor}` (parametrizado) y, para nombres de columna u orden, una lista blanca.
+    pattern-either:
+      - pattern: sql.raw(`...${$X}...`)
+      - pattern: sql.raw($A + $B)
+      - pattern: sql.raw($A.concat(...))
+      - patterns:
+          - pattern: sql.raw($X)
+          - metavariable-regex:
+              metavariable: $X
+              regex: ^[a-z_$][\w$]*(\.[\w$]+)*$
+    metadata:
+      baluarte-controles: [BAL-DATA-006]
+      baluarte-severidad: alta
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      confidence: MEDIUM

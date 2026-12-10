@@ -1,0 +1,33 @@
+id: BAL-NUBE-002
+titulo: Segundo factor y miembros mínimos en las cuentas
+frente: nube
+descripcion: Las cuentas de GitHub, Cloudflare, Vercel, Render, Neon y Supabase exigen segundo factor
+  y solo tienen los miembros necesarios.
+stacks:
+- render
+- netlify
+- vercel
+- cloudflare-workers
+- supabase
+- github-actions
+aplica_si:
+  stacks:
+  - render
+  - netlify
+  - vercel
+  - cloudflare-workers
+  - supabase
+  - github-actions
+metodo:
+- agente: nube-cuentas
+severidad_base: alta
+mapeo:
+  asvs:
+  - v5.0.0-6.3.3
+  top10:
+  - A07:2025
+  cwe:
+  - CWE-308
+evidencia_cumple: El agente lista miembros y estado de 2FA por proveedor.
+arreglo_tipico: Exige 2FA en la organización y retira accesos que ya no se usan.
+version_desde: 0.1.0
