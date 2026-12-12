@@ -1,8 +1,8 @@
-name: baluarte (determinista)
+name: Baluarte security scan
 description: >-
-  Escáneres deterministas de baluarte (SAST, secretos, dependencias, CI, Docker) con
-  salida SARIF para GitHub code scanning. Sin agente ni API key: la auditoría con IA corre
-  en local con el plugin de Claude Code.
+  Pinned security scanners (SAST, secrets, dependencies, CI, Docker) with SARIF output for
+  code scanning. Raw scanner results, not verified findings; no agent or API key. The AI audit
+  with verification runs locally via the Claude Code plugin.
 branding:
   icon: shield
   color: gray-dark

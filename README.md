@@ -19,14 +19,16 @@ pinned scanners, normalization, CVSS 4.0, scope, audit log and reports.
   Top 10:2025, API Top 10 2023, LLM Top 10 2026, Agentic Top 10 2026, CWE Top 25 2025 and
   MASVS 2.1) ends as `pass`, `fail`, `not applicable` or `not verified`, always with a reason.
   "Found nothing" is never presented as "secure".
-- **No finding without a reproduction.** Agents propose; a clean-context verifier confirms. It gets
-  only the location and the reproduction, never the title or the conclusion. Anything that does not
-  reproduce stays a `suspicion`.
+- **No confirmed finding without a reproduction.** In `/auditar`, agents propose and a clean-context
+  verifier confirms. It gets only the location and the reproduction, never the title or the
+  conclusion. Anything that does not reproduce stays a `suspicion`. The scanners-only path (CLI,
+  GitHub Action) does not verify: see [Two ways to run it](#two-ways-to-run-it).
 - **Goes where scanners don't:** cross-tenant IDOR and authz, Postgres RLS, business logic, chained
   flaws and threat modeling.
-- **Never destructive.** While an audit is active, a guard hook blocks `rm`, destructive SQL,
-  `git push`, reading `.env` and any out-of-scope request, and fails closed. There is
-  `--simulacro` (dry run) and per-target rate limits.
+- **Built not to be destructive.** While an audit is active, a guard hook blocks `rm`, destructive
+  SQL, `git push`, reading `.env` and out-of-scope requests it can recognize, and fails closed.
+  There is `--simulacro` (dry run) and per-target rate limits. The hook is a brake, not a
+  guarantee: see [Limits of the guard hook](#limits-of-the-guard-hook).
 - **Secrets never appear in clear**, including the ones it finds: they are masked before they
   reach disk.
 - **Current.** `baluarte actualizar` refreshes KEV and EPSS, and the report states its cutoff date.
@@ -64,10 +66,54 @@ baluarte reporte --formato md,html,sarif --incluir-sin-triage --lang en
 baluarte corrida cerrar
 ```
 
-A composite GitHub Action (`action.yml`) produces SARIF for code scanning.
+A composite GitHub Action (`action.yml`) produces SARIF for code scanning. That output is raw
+scanner results, not verified findings. Example (pin to a commit SHA in your own workflows):
+
+```yaml
+# .github/workflows/baluarte.yml
+name: baluarte
+on: [push, pull_request]
+permissions: {}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # to upload SARIF
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: baluarte
+        uses: lmilo/baluarte@v0.1.0
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.baluarte.outputs.sarif }}
+```
 
 Results go to `<project>/.baluarte/corridas/<date>/`, which is added to `.git/info/exclude` so
 they are **never committed**. Sample reports with fictitious data live in [`ejemplos/`](ejemplos/).
+
+## Two ways to run it
+
+| Path | What runs | Verification | Findings state |
+|---|---|---|---|
+| `/auditar` (`--rapido`, normal, `--profundo`) | Scanners + domain agents + clean-context verifier + coverage judge | Yes. `--rapido` verifies only high and critical suspicions; normal, all except `info`; `--profundo`, all. What the mode leaves out is reported as `not verified: mode <mode>` | `confirmed`, `suspicion`, `dismissed` |
+| `baluarte escanear` / GitHub Action | Pinned scanners only, 0 tokens | **None** | `sin_triage` (raw scanner output) |
+
+A `sin_triage` result is a lead, not a finding: in the benchmark below, the scanners alone hit 6 of
+13 decoys. Do not read a scanners-only SARIF as "verified". Making the deterministic path verify
+too is tracked in [#1](https://github.com/lmilo/baluarte/issues/1).
+
+## Limits of the guard hook
+
+The tool is for projects you own. Remote targets need proven ownership, and the CLI refuses to
+touch anything else. The guard hook is the second line, and it is **a brake, not a guarantee**: it
+matches commands by pattern, so it can be bypassed. Known bypasses: wrapping the request in
+`python -c`, using a literal IP instead of a host name, or hiding the URL in base64. It is meant to
+stop accidents, not a determined user or a hostile prompt injected through the audited code. Run
+audits on a machine and a network where a mistake costs nothing, and only against what is yours.
+Network-level isolation is proposed in [#2](https://github.com/lmilo/baluarte/issues/2).
 
 ## How well it works
 
