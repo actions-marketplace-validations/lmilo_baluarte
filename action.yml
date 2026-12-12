@@ -1,8 +1,5 @@
 name: Baluarte security scan
-description: >-
-  Pinned security scanners (SAST, secrets, dependencies, CI, Docker) with SARIF output for
-  code scanning. Raw scanner results, not verified findings; no agent or API key. The AI audit
-  with verification runs locally via the Claude Code plugin.
+description: Pinned security scanners with SARIF output for code scanning. Raw results, not verified findings.
 branding:
   icon: shield
   color: gray-dark
