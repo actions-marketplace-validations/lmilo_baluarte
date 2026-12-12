@@ -41,9 +41,14 @@ escáneres fijados, normalización, CVSS 4.0, alcance, bitácora y reportes.
 /plugin marketplace add lmilo/baluarte
 /plugin install baluarte@baluarte
 
-# CLI (requiere uv y mise)
+# CLI, desde PyPI (requiere uv y mise)
+uv tool install baluarte
+
+# CLI, desde el código fuente
 git clone https://github.com/lmilo/baluarte && cd baluarte
 uv tool install .
+
+# En ambos casos
 baluarte herramientas instalar   # escáneres fijados por versión y sha256
 baluarte herramientas doctor
 ```

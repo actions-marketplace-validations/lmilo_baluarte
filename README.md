@@ -40,9 +40,14 @@ pinned scanners, normalization, CVSS 4.0, scope, audit log and reports.
 /plugin marketplace add lmilo/baluarte
 /plugin install baluarte@baluarte
 
-# CLI (needs uv and mise)
+# CLI, from PyPI (needs uv and mise)
+uv tool install baluarte
+
+# CLI, from source
 git clone https://github.com/lmilo/baluarte && cd baluarte
 uv tool install .
+
+# Either way
 baluarte herramientas instalar   # scanners pinned by version and sha256
 baluarte herramientas doctor
 ```
